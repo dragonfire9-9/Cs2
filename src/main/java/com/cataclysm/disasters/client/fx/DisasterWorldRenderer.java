@@ -172,10 +172,12 @@ public final class DisasterWorldRenderer {
     static void mesocyclone(PoseStack pose, MultiBufferSource buf, float r, float base, float s, float time, float bright, float alpha) {
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(CLOUD));
         PoseStack.Pose p = pose.last();
-        float b = bright * 0.42f;
-        disk(vc, p, 48, base, 0, r, time * 0.05f, col(b * 0.8f, b * 0.85f, b, alpha * s), col(b, b, b * 1.05f, 0), 1.2f);
-        disk(vc, p, 48, base + 8, 0, r * 1.4f, -time * 0.03f, col(b, b, b * 1.1f, alpha * 0.8f * s), col(b, b, b, 0), 1.6f);
-        band(vc, p, 32, base - 12, r * 0.18f, base, r * 0.3f, 0, 0, 0, 0, time * 0.1f, 0, 1, col(b * 0.8f, b * 0.85f, b, 0.7f * s), col(b, b, b, 0.75f * s), 2);
+        float b = Math.max(0.22f, bright);
+        // near-black rotating base, a paler shelf cloud on its rim, and a lowered wall cloud at the centre
+        disk(vc, p, 48, base, 0, r, time * 0.05f, col(b * 0.14f, b * 0.15f, b * 0.18f, 0.97f * s), col(b * 0.3f, b * 0.32f, b * 0.36f, 0.55f * s), 1.2f);
+        disk(vc, p, 56, base - 3, r * 0.85f, r * 1.35f, -time * 0.03f, col(b * 0.42f, b * 0.44f, b * 0.48f, 0.75f * s), col(b * 0.5f, b * 0.52f, b * 0.56f, 0), 1.6f);
+        disk(vc, p, 48, base + 8, 0, r * 1.6f, -time * 0.02f, col(b * 0.25f, b * 0.26f, b * 0.3f, 0.7f * s), col(b * 0.3f, b * 0.3f, b * 0.34f, 0), 2f);
+        band(vc, p, 32, base - 14, r * 0.16f, base, r * 0.28f, 0, 0, 0, 0, time * 0.1f, 0, 1, col(b * 0.12f, b * 0.13f, b * 0.16f, 0.9f * s), col(b * 0.15f, b * 0.16f, b * 0.19f, 0.95f * s), 2);
     }
 
     private static void hurricane(PoseStack pose, MultiBufferSource buf, float r, float eye, float s, float time, float bright, double camAbove) {
