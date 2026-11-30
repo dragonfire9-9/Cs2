@@ -34,7 +34,8 @@ public final class DeviceScreen {
         if (power <= 0.01f) return;
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
-        VertexConsumer quad = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
+        // Never cache the consumer: text rendering switches the shared buffer, which ends any builder we hold.
+        MultiBufferSource quad = buffers;
         Matrix4f m = pose.last().pose();
         int alpha = (int) (power * 255);
         // backlight
@@ -119,7 +120,8 @@ public final class DeviceScreen {
 
     static int argb(int a, int r, int g, int b) { return (Math.max(0, Math.min(255, a)) << 24) | (r << 16) | (g << 8) | b; }
 
-    static void fill(VertexConsumer vc, PoseStack pose, float x0, float y0, float x1, float y1, int color) {
+    static void fill(MultiBufferSource buffers, PoseStack pose, float x0, float y0, float x1, float y1, int color) {
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
         PoseStack.Pose p = pose.last();
         // the canvas is y-down with a flipped scale, so wind the quad to face the viewer
         vc.addVertex(p, x0, y0, 0).setColor(color).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 0, -1);
