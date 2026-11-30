@@ -135,6 +135,8 @@ public final class RemoteAnimator {
             time += dt;
             fireEvents(prevTime, time);
             if (time >= clip.length && !clip.loop) onClipEnd();
+            // onClipEnd may finish the rig (UNEQUIP -> HIDDEN), which clears the clip
+            if (clip == null) return current;
             clipPose.clear();
             clip.sample(Math.min(time, clip.length), clipPose);
         }

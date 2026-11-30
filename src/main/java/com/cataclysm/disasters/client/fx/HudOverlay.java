@@ -48,6 +48,7 @@ public final class HudOverlay {
             g.fill(x, y, x + bw, y + 3, blink ? 0xFFE8382E : 0xFF801A14);
             for (int i = 0; i < bw; i += 10) g.fill(x + i, y + bh - 3, x + i + 5, y + bh, 0xFFE0B020);
             int idx = alert.type().ordinal();
+            RenderSystem.enableBlend();
             g.blit(ICONS, x + 6, y + 6, 22, 22, (idx % 4) * 32, (idx / 4) * 32, 32, 32, 128, 128);
             String title = "⚠ " + alert.type().displayName.toUpperCase() + (alert.natural() ? " WARNING" : " INITIATED");
             g.drawString(mc.font, title, x + 34, y + 7, blink ? 0xFFFF5A4A : 0xFFFFFFFF, false);

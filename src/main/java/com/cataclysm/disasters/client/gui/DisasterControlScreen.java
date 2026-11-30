@@ -84,6 +84,8 @@ public class DisasterControlScreen extends Screen {
         openAnim = Math.min(1, openAnim + 0.08f);
         scroll += (scrollTarget - scroll) * 0.3f;
         double mx = vx(mouseX), my = vy(mouseY);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         g.pose().pushPose();
         g.pose().scale(scale, scale, 1);
         g.pose().translate(ox, oy, 0);
@@ -99,7 +101,8 @@ public class DisasterControlScreen extends Screen {
         drawConditions(g);
         if (confirming) drawConfirm(g);
         for (Btn b : buttons) drawButton(g, b, b.in(mx, my));
-        g.blit(SCAN, 0, 0, 0, 0, VW, VH, 64, 64);
+        // subtle CRT scanlines (fill() blends; plain texture blits are not blended)
+        for (int sy = 0; sy < VH; sy += 3) g.fill(0, sy, VW, sy + 1, 0x0C000000);
         g.disableScissor();
         g.pose().popPose();
         int newHover = -1;
