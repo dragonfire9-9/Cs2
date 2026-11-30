@@ -73,6 +73,7 @@ public class FlashFloodDisaster extends Disaster {
         level = baseY + rise * maxRise();
         extra[0] = level;
         extra[1] = baseY;
+        extra[2] = flowAngle;
         int top = Mth.floor(level);
 
         int cx = Mth.floor(pos.x), cz = Mth.floor(pos.z);

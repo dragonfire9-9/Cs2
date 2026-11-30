@@ -208,6 +208,7 @@ PARTICLES = {
     "ember": ["ember"], "heavy_smoke": [f"smoke_{i}" for i in range(4)], "blizzard_snow": ["snow_0", "snow_1"], "sand_grain": ["sand"],
     "hail_shard": ["hail"], "storm_rain": ["rain"], "water_spray": ["spray"], "storm_leaf": ["leaf_0", "leaf_1"],
     "funnel_cloud": [f"funnel_{i}" for i in range(3)], "shockwave": ["shockwave"],
+    "fire_tongue": [f"flame_{i}" for i in range(4)], "falling_rock": [f"rock_{i}" for i in range(3)],
 }
 
 SOUND_EVENTS = {
@@ -246,6 +247,12 @@ def main(skip_sounds=False):
     save(textures.foam_texture(), "environment/wave_foam.png")
     save(textures.smoke_column_texture(), "environment/ash_column.png")
     save(Image.new("RGBA", (4, 4), (255, 255, 255, 255)), "misc/white.png")
+    for k in ("rain", "hail", "snow", "sand"): save(textures.streak_texture(k, seed=len(k) * 7), f"environment/curtain_{k}.png")
+    save(textures.dust_wall_texture(), "environment/dust_wall.png")
+    save(textures.mud_water_texture(), "environment/mud_water.png")
+    save(textures.glow_texture(), "environment/glow.png")
+    save(textures.streak_ribbon_texture(), "environment/streak.png")
+    for k, im in textures.flame_frames().items(): save(im, f"particle/{k}.png")
     for k, im in textures.particle_textures().items(): save(im, f"particle/{k}.png")
     icon = textures.mod_icon(); icon.save(os.path.join(ASSETS, "icon.png"))
     for name, texs in PARTICLES.items():

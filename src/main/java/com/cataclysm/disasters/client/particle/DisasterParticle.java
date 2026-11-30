@@ -11,7 +11,7 @@ import org.joml.Vector3f;
 
 /** Data-driven particle covering every disaster effect (behaviour selected by {@link Kind}). */
 public class DisasterParticle extends TextureSheetParticle {
-    public enum Kind { DEBRIS, DUST, ASH, EMBER, SMOKE, SNOW, SAND, HAIL, RAIN, SPRAY, LEAF, FUNNEL, SHOCKWAVE }
+    public enum Kind { DEBRIS, DUST, ASH, EMBER, SMOKE, SNOW, SAND, HAIL, RAIN, SPRAY, LEAF, FUNNEL, SHOCKWAVE, FLAME, ROCK }
 
     private final Kind kind;
     private final SpriteSet sprites;
@@ -43,6 +43,8 @@ public class DisasterParticle extends TextureSheetParticle {
             case LEAF -> { s = 0.12f + random.nextFloat() * 0.08f; lifetime = 80 + random.nextInt(60); gravity = 0.03f; }
             case FUNNEL -> { s = 2.5f + random.nextFloat() * 3.5f; lifetime = 30 + random.nextInt(25); a = 0.65f; }
             case SHOCKWAVE -> { s = 1f; lifetime = 22; a = 0.9f; }
+            case FLAME -> { s = 0.5f + random.nextFloat() * 0.9f; lifetime = 14 + random.nextInt(12); gravity = -0.02f; a = 0.95f; }
+            case ROCK -> { s = 0.1f + random.nextFloat() * 0.12f; lifetime = 60; gravity = 1.0f; hasPhysics = true; }
             default -> s = 0.2f;
         }
         if (kind == Kind.SHOCKWAVE) { baseSize = (float) Math.max(1, vx * 6 + vy * 6 + vz * 6 + 4); xd = yd = zd = 0; }
@@ -50,7 +52,7 @@ public class DisasterParticle extends TextureSheetParticle {
         this.quadSize = s;
         this.alpha = a;
         this.startAlpha = a;
-        this.spin = (random.nextFloat() - 0.5f) * (kind == Kind.DEBRIS || kind == Kind.LEAF ? 0.6f : kind == Kind.SMOKE || kind == Kind.DUST || kind == Kind.FUNNEL ? 0.04f : 0);
+        this.spin = (random.nextFloat() - 0.5f) * (kind == Kind.DEBRIS || kind == Kind.LEAF || kind == Kind.ROCK ? 0.6f : kind == Kind.SMOKE || kind == Kind.DUST || kind == Kind.FUNNEL ? 0.04f : 0);
         this.roll = random.nextFloat() * Mth.TWO_PI;
         this.oRoll = roll;
         pickSprite(sprites);
@@ -69,6 +71,13 @@ public class DisasterParticle extends TextureSheetParticle {
                 if (kind == Kind.SMOKE) yd += 0.002;
             }
             case SHOCKWAVE -> { quadSize = baseSize * (0.2f + life * 1.6f); alpha = startAlpha * (1 - life); }
+            case FLAME -> {
+                setSpriteFromAge(sprites);
+                quadSize = baseSize * (float) Math.sin(Math.min(1, life * 1.2f) * Math.PI) * 1.3f + 0.05f;
+                alpha = startAlpha * (1 - life * life);
+                xd *= 0.9; zd *= 0.9;
+            }
+            case ROCK -> { if (onGround) { xd *= 0.6; zd *= 0.6; if (age < lifetime - 10) age = lifetime - 10; } }
             case EMBER -> { alpha = (1 - life) * (0.6f + 0.4f * random.nextFloat()); xd += (random.nextFloat() - 0.5f) * 0.01f; }
             case ASH, LEAF -> { xd += (random.nextFloat() - 0.5f) * 0.004; zd += (random.nextFloat() - 0.5f) * 0.004; alpha = Math.min(1, (1 - life) * 4); }
             case SNOW, SAND -> alpha = Math.min(1, (1 - life) * 5);
@@ -83,7 +92,7 @@ public class DisasterParticle extends TextureSheetParticle {
 
     @Override
     protected int getLightColor(float pt) {
-        if (kind == Kind.EMBER) return 0xF000F0;
+        if (kind == Kind.EMBER || kind == Kind.FLAME) return 0xF000F0;
         int l = super.getLightColor(pt);
         if (kind == Kind.SHOCKWAVE) return 0xF000F0;
         return l;

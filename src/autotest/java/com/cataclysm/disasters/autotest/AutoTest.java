@@ -41,6 +41,29 @@ public class AutoTest implements ClientModInitializer {
     }
     private void step(int wait, Runnable r) { steps.add(new Step(wait, r)); }
 
+    /** Points the camera at the signature effect of the nearest disaster. */
+    private static void aim(String mode) {
+        var p = mc().player;
+        var t = com.cataclysm.disasters.client.state.ClientDisasterState.nearest(p.position());
+        float yaw = p.getYRot(), pitch = -8;
+        if (t != null) {
+            double dx = t.cur.x() - p.getX(), dz = t.cur.z() - p.getZ();
+            float toward = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            float wind = (float) Math.toDegrees(t.e(0, 1));
+            switch (mode) {
+                case "look" -> { yaw = toward; pitch = -6; }
+                case "up" -> { yaw = toward; pitch = -30; }
+                case "down" -> { yaw = toward; pitch = 25; }
+                case "sky" -> { yaw = wind + 90; pitch = -40; }
+                case "wind" -> { yaw = wind - 90; pitch = -10; }
+                case "cross" -> { yaw = wind; pitch = 0; }
+                default -> pitch = -4;
+            }
+            if (Math.abs(dx) + Math.abs(dz) < 2 && mode.equals("look")) pitch = 20;
+        }
+        p.setYRot(yaw); p.setXRot(pitch); p.yRotO = yaw; p.xRotO = pitch;
+    }
+
     @Override
     public void onInitializeClient() {
         String script = System.getProperty("nd.autotest.script", "full");
@@ -101,17 +124,20 @@ public class AutoTest implements ClientModInitializer {
             step(40, () -> cmd("disaster stop"));
         }
         if (script.equals("full") || script.equals("disasters")) {
+            // type, intensity, ticks before first shot, ticks before second shot, view mode
             String[][] list = {
-                    {"tornado", "4", "300"}, {"supercell", "4", "200"}, {"hurricane", "4", "260"}, {"flash_flood", "4", "400"}, {"earthquake", "4", "200"},
-                    {"volcano", "4", "1500"}, {"wildfire", "4", "300"}, {"blizzard", "4", "300"}, {"sandstorm", "4", "300"}, {"meteor_shower", "5", "300"},
-                    {"windstorm", "5", "260"}, {"landslide", "4", "300"}, {"drought", "4", "300"}, {"hailstorm", "4", "200"}, {"tsunami", "4", "500"}};
+                    {"tornado", "4", "200", "200", "look"}, {"supercell", "4", "160", "160", "look"}, {"hurricane", "4", "260", "120", "up"},
+                    {"flash_flood", "4", "400", "300", "down"}, {"earthquake", "4", "200", "160", "down"}, {"volcano", "3", "600", "400", "look"},
+                    {"wildfire", "4", "300", "200", "look"}, {"blizzard", "4", "260", "120", "flat"}, {"sandstorm", "4", "200", "240", "wind"},
+                    {"meteor_shower", "5", "160", "120", "sky"}, {"windstorm", "5", "200", "100", "cross"}, {"landslide", "4", "120", "120", "look"},
+                    {"drought", "4", "300", "200", "flat"}, {"hailstorm", "4", "200", "120", "flat"}, {"tsunami", "4", "260", "160", "look"}};
             for (String[] d : list) {
-                step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); mc().player.getInventory().selected = 1; });
-                step(60, () -> { mc().player.setXRot(-8); cmd("disaster start " + d[0] + " " + d[1]); });
-                int total = Integer.parseInt(d[2]);
-                step(total / 2, () -> shot(d[0] + "_a"));
-                step(total / 2, () -> shot(d[0] + "_b"));
-                if (d[0].equals("tornado")) step(1, () -> { mc().player.setXRot(10); });
+                step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); cmd("tp @s 0 ~ 0"); mc().player.getInventory().selected = 1; });
+                step(60, () -> cmd("disaster start " + d[0] + " " + d[1]));
+                step(Integer.parseInt(d[2]), () -> { aim(d[4]); });
+                step(2, () -> shot(d[0] + "_a"));
+                step(Integer.parseInt(d[3]), () -> aim(d[4]));
+                step(2, () -> shot(d[0] + "_b"));
             }
             step(40, () -> cmd("disaster stop"));
         }

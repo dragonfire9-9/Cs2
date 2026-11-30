@@ -95,6 +95,23 @@ public final class ClientEffects {
                 }
                 case WILDFIRE -> {
                     double extent = t.e(0, ip);
+                    if (d < extent + 120) {
+                        // flame tongues licking up from real fire blocks along the front
+                        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+                        for (int i = 0; i < 48 && budget > 0; i++) {
+                            double fx = x + (R.nextDouble() * 2 - 1) * (extent + 4), fz = z + (R.nextDouble() * 2 - 1) * (extent + 4);
+                            int fy = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(fx), Mth.floor(fz));
+                            for (int dy = 0; dy >= -2; dy--) {
+                                mp.set(Mth.floor(fx), fy + dy, Mth.floor(fz));
+                                if (level.getBlockState(mp).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock) {
+                                    for (int k = 0; k < 1 + I / 2; k++)
+                                        add(level, ModParticles.FIRE_TONGUE, mp.getX() + R.nextDouble(), mp.getY() + 0.2 + R.nextDouble() * 0.6, mp.getZ() + R.nextDouble(), wx * 3, 0.08 + R.nextDouble() * 0.08, wz * 3);
+                                    if (R.nextInt(3) == 0) add(level, ModParticles.EMBER, mp.getX() + 0.5, mp.getY() + 1.5, mp.getZ() + 0.5, wx * 4 + R.nextGaussian() * 0.05, 0.15, wz * 4 + R.nextGaussian() * 0.05);
+                                    break;
+                                }
+                            }
+                        }
+                    }
                     if (d < extent + 80) {
                         for (int i = 0; i < 2 + I; i++) add(level, ModParticles.SMOKE, x + R.nextGaussian() * extent * 0.5, y + 6 + R.nextDouble() * 10, z + R.nextGaussian() * extent * 0.5, wx * 5, 0.15, wz * 5);
                         if (d < extent + 30) for (int i = 0; i < 1 + I; i++) flying(level, p, ModParticles.EMBER, wx * 6, wz * 6, 14);
@@ -110,6 +127,11 @@ public final class ClientEffects {
                 case EARTHQUAKE -> {
                     if (!inside) break;
                     float sh = t.e(1, ip);
+                    // rocks and grit shaken loose from above
+                    for (int i = 0; i < (int) (sh * I * 2 * density); i++) {
+                        double px = p.x + R.nextGaussian() * 8, pz = p.z + R.nextGaussian() * 8;
+                        add(level, ModParticles.FALLING_ROCK, px, p.y + 6 + R.nextDouble() * 8, pz, R.nextGaussian() * 0.02, -0.1, R.nextGaussian() * 0.02);
+                    }
                     for (int i = 0; i < (int) (sh * 6 * I * density); i++) {
                         double px = p.x + R.nextGaussian() * 10, pz = p.z + R.nextGaussian() * 10;
                         int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(px), Mth.floor(pz));

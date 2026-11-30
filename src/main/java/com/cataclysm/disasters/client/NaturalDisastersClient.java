@@ -61,6 +61,8 @@ public class NaturalDisastersClient implements ClientModInitializer {
         registerParticle(ModParticles.LEAF, Kind.LEAF);
         registerParticle(ModParticles.FUNNEL, Kind.FUNNEL);
         registerParticle(ModParticles.SHOCKWAVE, Kind.SHOCKWAVE);
+        registerParticle(ModParticles.FIRE_TONGUE, Kind.FLAME);
+        registerParticle(ModParticles.FALLING_ROCK, Kind.ROCK);
 
         EntityRendererRegistry.register(ModEntities.DEBRIS, DisasterEntityRenderers.Debris::new);
         EntityRendererRegistry.register(ModEntities.METEOR, DisasterEntityRenderers.Meteor::new);

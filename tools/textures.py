@@ -65,7 +65,7 @@ def solid(w, h, c):
     a = np.zeros((h, w, 4)); a[..., :3] = c; a[..., 3] = 255; return a
 
 def paint(name, w, h):
-    seed = abs(hash(name)) % 1000
+    import zlib; seed = zlib.crc32(name.encode()) % 1000
     GUN = (62, 66, 74); DARK = (34, 36, 41); LIGHT = (96, 101, 110)
     if name == "shell_front_rim" or name == "shell_side" or name == "shell_top" or name == "shell_bottom":
         a = metal(w, h, GUN, seed)
@@ -402,3 +402,104 @@ def mod_icon(remote_preview=None):
     d.rectangle([48, 76, 80, 92], fill=(16, 40, 34, 255))
     d.ellipse([54, 98, 74, 116], fill=(210, 30, 24, 255), outline=(220, 175, 30, 255), width=3)
     return im
+
+# ----------------------------------------------------------------------------- effect textures (v2)
+
+def streak_texture(kind, seed=0):
+    """Tileable precipitation curtain: vertical streaks (rain/hail) or soft flakes (snow) or grit (sand)."""
+    w, h = 128, 256
+    r = np.random.default_rng(seed)
+    a = np.zeros((h, w, 4))
+    if kind == "rain":
+        for _ in range(260):
+            x = r.integers(0, w); y = r.integers(0, h); L = r.integers(18, 46); al = r.uniform(0.25, 0.75)
+            for k in range(L):
+                yy = (y + k) % h
+                a[yy, x, :3] = (190, 205, 225); a[yy, x, 3] = max(a[yy, x, 3], al * 255 * (k / L))
+        a = np.asarray(Image.fromarray(clamp8(a)).filter(ImageFilter.GaussianBlur(0.5))).astype(float)
+    elif kind == "hail":
+        for _ in range(140):
+            x = r.integers(1, w - 1); y = r.integers(0, h); L = r.integers(6, 14)
+            for k in range(L):
+                yy = (y + k) % h
+                a[yy, x, :3] = (230, 245, 255); a[yy, x, 3] = max(a[yy, x, 3], 255 * (0.3 + 0.7 * k / L))
+            a[(y + L) % h, x - 1:x + 2, :3] = 255; a[(y + L) % h, x - 1:x + 2, 3] = 255
+    elif kind == "snow":
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+        for _ in range(420):
+            x = r.uniform(0, w); y = r.uniform(0, h); s = r.uniform(0.6, 2.2); al = int(r.uniform(120, 255))
+            for ox in (-w, 0, w):
+                for oy in (-h, 0, h):
+                    d.ellipse([x + ox - s, y + oy - s, x + ox + s, y + oy + s], fill=(250, 252, 255, al))
+        img = img.filter(ImageFilter.GaussianBlur(0.6))
+        base = tileable_noise(w, h, cells=4, octaves=3, seed=seed + 1)
+        arr = np.asarray(img).astype(float)
+        arr[..., 3] = np.clip(arr[..., 3] + base * 40, 0, 255)
+        arr[..., :3] = np.maximum(arr[..., :3], 235)
+        return Image.fromarray(clamp8(arr))
+    elif kind == "sand":
+        n = tileable_noise(w, h, cells=8, octaves=5, seed=seed + 2)
+        streak = tileable_noise(1, h, cells=32, octaves=3, seed=seed + 3)[:, 0]
+        v = n * 0.6 + streak[:, None] * 0.6
+        a[..., 0] = 170 + v * 60; a[..., 1] = 128 + v * 50; a[..., 2] = 78 + v * 30
+        a[..., 3] = np.clip(v - 0.25, 0, 1) * 210
+    return Image.fromarray(clamp8(a))
+
+def dust_wall_texture():
+    """Billowing dust cells for the haboob wall and landslide front (tileable horizontally)."""
+    w, h = 256, 128
+    n = tileable_noise(w, h, cells=4, octaves=6, seed=31)
+    yy = np.linspace(0, 1, h)[:, None]
+    cells = np.clip(n * 1.25 - yy * 0.15, 0, 1)
+    a = np.zeros((h, w, 4))
+    a[..., 0] = 120 + cells * 95; a[..., 1] = 88 + cells * 80; a[..., 2] = 56 + cells * 60
+    a[..., 3] = np.clip(0.55 + cells * 0.6, 0, 1) * 255
+    return Image.fromarray(clamp8(a))
+
+def mud_water_texture():
+    w = h = 128
+    n = tileable_noise(w, h, cells=4, octaves=5, seed=41)
+    foam = np.clip((tileable_noise(w, h, cells=8, octaves=3, seed=42) - 0.62) * 4, 0, 1)
+    a = np.zeros((h, w, 4))
+    a[..., 0] = 110 + n * 50 + foam * 110; a[..., 1] = 84 + n * 40 + foam * 140; a[..., 2] = 52 + n * 30 + foam * 160
+    a[..., 3] = np.clip(0.72 + foam * 0.3, 0, 1) * 255
+    return Image.fromarray(clamp8(a))
+
+def glow_texture():
+    s = 64
+    yy, xx = np.mgrid[0:s, 0:s]
+    r = np.sqrt((xx - (s - 1) / 2) ** 2 + (yy - (s - 1) / 2) ** 2) / (s / 2)
+    a = np.zeros((s, s, 4)); a[..., :3] = 255
+    a[..., 3] = np.clip(1 - r, 0, 1) ** 2.2 * 255
+    return Image.fromarray(clamp8(a))
+
+def streak_ribbon_texture():
+    """Soft horizontal ribbon used for wind streaks and meteor trails (bright head at u=1)."""
+    w, h = 64, 8
+    xx = np.linspace(0, 1, w)[None, :]; yy = np.linspace(-1, 1, h)[:, None]
+    a = np.zeros((h, w, 4)); a[..., :3] = 255
+    a[..., 3] = (xx ** 1.6) * np.clip(1 - np.abs(yy), 0, 1) ** 1.5 * 255
+    return Image.fromarray(clamp8(a))
+
+def flame_frames():
+    out = {}
+    for i in range(4):
+        s = 32
+        r = np.random.default_rng(60 + i)
+        yy, xx = np.mgrid[0:s, 0:s]
+        cx = (s - 1) / 2 + np.sin(yy / s * 6 + i) * 1.5
+        width = (1 - yy / s) * 0.35 + 0.08
+        dx = np.abs(xx - cx) / (s * width + 1e-6)
+        n = noise(s, s, 2, 3, 70 + i)
+        body = np.clip(1 - dx - (n - 0.5) * 0.6, 0, 1) * np.clip(yy / (s * 0.15), 0, 1)
+        a = np.zeros((s, s, 4))
+        hot = np.clip(1 - dx * 1.6, 0, 1) * (yy / s)
+        a[..., 0] = 255; a[..., 1] = 90 + 160 * hot; a[..., 2] = 20 + 120 * hot ** 2
+        a[..., 3] = body ** 1.2 * 255
+        out[f"flame_{i}"] = Image.fromarray(clamp8(a))
+    for i in range(3):
+        im = Image.new("RGBA", (8, 8), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        c = [(120, 110, 100), (95, 88, 80), (140, 128, 112)][i]
+        d.polygon([(1, 3), (3, 1), (6, 2), (7, 5), (4, 7), (1, 6)], fill=c + (255,), outline=tuple(int(x * 0.6) for x in c) + (255,))
+        out[f"rock_{i}"] = im
+    return out

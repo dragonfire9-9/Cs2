@@ -20,6 +20,8 @@ public final class ModParticles {
     public static final SimpleParticleType LEAF = reg("storm_leaf");
     public static final SimpleParticleType FUNNEL = reg("funnel_cloud");
     public static final SimpleParticleType SHOCKWAVE = reg("shockwave");
+    public static final SimpleParticleType FIRE_TONGUE = reg("fire_tongue");
+    public static final SimpleParticleType FALLING_ROCK = reg("falling_rock");
 
     private static SimpleParticleType reg(String name) {
         return Registry.register(BuiltInRegistries.PARTICLE_TYPE, NaturalDisasters.id(name), FabricParticleTypes.simple(true));

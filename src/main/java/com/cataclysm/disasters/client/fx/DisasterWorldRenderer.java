@@ -57,19 +57,21 @@ public final class DisasterWorldRenderer {
                 case TSUNAMI -> tsunami(pose, buffers, t, ip, time, bright, cam, x, z);
                 default -> {}
             }
+            SignatureEffects.render(t, pose, buffers, cam, x, y, z, ip, time, bright);
             pose.popPose();
         }
+        SignatureEffects.curtains(pose, buffers, cam, time, bright);
         buffers.endBatch();
     }
 
     // ------------------------------------------------------------------ meshes
 
-    private static int col(float r, float g, float b, float a) {
+    static int col(float r, float g, float b, float a) {
         return (int) (Mth.clamp(a, 0, 1) * 255) << 24 | (int) (Mth.clamp(r, 0, 1) * 255) << 16 | (int) (Mth.clamp(g, 0, 1) * 255) << 8 | (int) (Mth.clamp(b, 0, 1) * 255);
     }
 
     /** Ring strip between two horizontal circles (y0,r0)->(y1,r1), with optional centre wobble. */
-    private static void band(VertexConsumer vc, PoseStack.Pose p, int seg, float y0, float r0, float y1, float r1, float ox0, float oz0, float ox1, float oz1,
+    static void band(VertexConsumer vc, PoseStack.Pose p, int seg, float y0, float r0, float y1, float r1, float ox0, float oz0, float ox1, float oz1,
                              float uOff, float v0, float v1, int c0, int c1, float uRepeat) {
         for (int i = 0; i < seg; i++) {
             float a0 = i / (float) seg * Mth.TWO_PI, a1 = (i + 1) / (float) seg * Mth.TWO_PI;
@@ -82,12 +84,12 @@ public final class DisasterWorldRenderer {
         }
     }
 
-    private static void vtx(VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float u, float v, int c, float nx, float nz) {
+    static void vtx(VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float u, float v, int c, float nx, float nz) {
         vc.addVertex(p, x, y, z).setColor(c).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, nx, 0, nz);
     }
 
     /** Horizontal disk (annulus) from r0 to r1 at height y. */
-    private static void disk(VertexConsumer vc, PoseStack.Pose p, int seg, float y, float r0, float r1, float rot, int cIn, int cOut, float uvScale) {
+    static void disk(VertexConsumer vc, PoseStack.Pose p, int seg, float y, float r0, float r1, float rot, int cIn, int cOut, float uvScale) {
         for (int i = 0; i < seg; i++) {
             float a0 = i / (float) seg * Mth.TWO_PI + rot, a1 = (i + 1) / (float) seg * Mth.TWO_PI + rot;
             float[][] pts = {{Mth.cos(a0) * r0, Mth.sin(a0) * r0}, {Mth.cos(a0) * r1, Mth.sin(a0) * r1}, {Mth.cos(a1) * r1, Mth.sin(a1) * r1}, {Mth.cos(a1) * r0, Mth.sin(a1) * r0}};
@@ -100,7 +102,7 @@ public final class DisasterWorldRenderer {
         }
     }
 
-    private static void tornado(PoseStack pose, MultiBufferSource buf, float fr, float height, int intensity, float s, float time, float bright) {
+    static void tornado(PoseStack pose, MultiBufferSource buf, float fr, float height, int intensity, float s, float time, float bright) {
         if (fr <= 0.1f || s <= 0.01f) return;
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(FUNNEL));
         PoseStack.Pose p = pose.last();
@@ -135,16 +137,16 @@ public final class DisasterWorldRenderer {
         band(cv, p, 40, H - 6 - intensity, fr * 3.2f, H, fr * 6, 0, 0, 0, 0, time * 0.15f, 0, 1, col(bright * 0.32f, bright * 0.34f, bright * 0.38f, 0.85f * s), col(bright * 0.35f, bright * 0.37f, bright * 0.42f, 0.9f * s), 3);
     }
 
-    private static float radiusAt(float f, float fr, int intensity) {
+    static float radiusAt(float f, float fr, int intensity) {
         float wedge = 0.25f + intensity * 0.12f;
         return fr * (wedge + (1 - wedge) * (float) Math.pow(f, 1.8)) * (1 + f * 1.8f);
     }
 
-    private static float sway(float f, float time) {
+    static float sway(float f, float time) {
         return (float) (Math.sin(f * 4 + time * 0.7) * 3 + Math.sin(f * 9 + time * 1.3) * 1.2) * f * (1 - f) * 2;
     }
 
-    private static void mesocyclone(PoseStack pose, MultiBufferSource buf, float r, float base, float s, float time, float bright, float alpha) {
+    static void mesocyclone(PoseStack pose, MultiBufferSource buf, float r, float base, float s, float time, float bright, float alpha) {
         VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(CLOUD));
         PoseStack.Pose p = pose.last();
         float b = bright * 0.42f;
@@ -241,7 +243,7 @@ public final class DisasterWorldRenderer {
         return new float[]{-r + Mth.sin(a) * r * 1.2f + 1, h * 0.55f + (1 - Mth.cos(a)) * r};
     }
 
-    private static void quad(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
+    static void quad(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                              float u0, float v0, float u1, float v1, int c0, int c1) {
         vc.addVertex(p, x0, y0, z0).setColor(c0).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 1, 0);
         vc.addVertex(p, x1, y1, z1).setColor(c0).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 1, 0);
