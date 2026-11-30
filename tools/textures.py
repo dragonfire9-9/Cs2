@@ -292,6 +292,7 @@ def particle_textures():
         r = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / (size / 2)
         n = noise(size, size, 1.5, 3, seed) if lumpy else 0
         a = np.clip(1 - r - (n - 0.5) * lumpy, 0, 1) ** falloff * alpha
+        a *= np.clip((1 - r) * 3.5, 0, 1)  # guarantee a fully transparent round edge (no square outline)
         arr = np.zeros((size, size, 4)); arr[..., :3] = color
         if lumpy: arr[..., :3] *= (0.8 + n[..., None] * 0.35)
         arr[..., 3] = a * 255
