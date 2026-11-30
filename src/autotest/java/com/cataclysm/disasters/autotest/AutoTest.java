@@ -46,6 +46,7 @@ public class AutoTest implements ClientModInitializer {
         String script = System.getProperty("nd.autotest.script", "full");
         buildScript(script);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) { mc.setScreen(new TitleScreen()); return; }
             if (mc.screen instanceof TitleScreen && !worldRequested) {
                 worldRequested = true;
                 GameRules rules = new GameRules();
