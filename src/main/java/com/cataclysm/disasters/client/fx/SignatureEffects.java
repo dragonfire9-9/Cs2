@@ -128,10 +128,13 @@ public final class SignatureEffects {
         for (int k = 0; k < radii.length; k++) {
             float rad = radii[k];
             float a = Mth.clamp(amount * (0.62f - k * 0.14f), 0, 0.85f);
-            int cBot = col(r, g, b, a), cTop = col(r, g, b, a * 0.85f);
+            int cBot = col(r, g, b, a * 0.6f), cMid = col(r, g, b, a), cTop = col(r, g, b, 0);
             float uRep = Math.max(2, Math.round(rad * Mth.TWO_PI / 9f));
             float v0 = vScroll * (1 + k * 0.35f) + k * 0.37f;
-            band(vc, p, 28, -12, rad, 18, rad, -slantX * 0.6f, -slantZ * 0.6f, slantX, slantZ, uScroll * (1 + k * 0.5f) + k * 0.21f, v0 + 2.4f, v0, cBot, cTop, uRep);
+            float u0 = uScroll * (1 + k * 0.5f) + k * 0.21f;
+            // two stacked bands: dense around eye level, fading out completely above so no rim is ever visible
+            band(vc, p, 28, -14, rad, 6, rad, -slantX * 0.7f, -slantZ * 0.7f, 0, 0, u0, v0 + 2.4f, v0 + 0.8f, cBot, cMid, uRep);
+            band(vc, p, 28, 6, rad, 30, rad * 1.15f, 0, 0, slantX, slantZ, u0, v0 + 0.8f, v0 - 1.1f, cMid, cTop, uRep);
         }
     }
 

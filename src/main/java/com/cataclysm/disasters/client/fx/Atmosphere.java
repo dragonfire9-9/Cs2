@@ -25,6 +25,8 @@ public final class Atmosphere {
     public static float flash;
     public static float shake, shakePrev;
     public static double windX, windZ;
+    /** True while a blizzard's own snow should replace vanilla rain. */
+    public static boolean suppressVanillaRain;
     private static float tFog = 1, tFogR, tFogG, tFogB, tFogBlend, tSky, tGR, tGG, tGB, tGA, tVig, tShake;
     private static long shakeSeed;
 
@@ -36,6 +38,7 @@ public final class Atmosphere {
         double wx = Math.cos(ClientDisasterState.conditions.windDir()) * ClientDisasterState.conditions.windSpeed() * 0.01;
         double wz = Math.sin(ClientDisasterState.conditions.windDir()) * ClientDisasterState.conditions.windSpeed() * 0.01;
         float colourWeight = 0;
+        boolean snowOverride = false;
         for (var t : ClientDisasterState.DISASTERS.values()) {
             double d = t.horizontalDistance(p);
             float s = t.smoothStrength;
@@ -65,6 +68,7 @@ public final class Atmosphere {
                 }
                 case FLASH_FLOOD -> { fog = 1 - 0.3f * inside; col = new float[]{0.35f, 0.38f, 0.43f}; dark = 0.45f; grade = new float[]{0.7f, 0.78f, 0.85f}; gradeA = 0.15f; }
                 case BLIZZARD -> {
+                    if (inside > 0.25f) snowOverride = true;
                     fog = 1 - (0.55f + I * 0.085f) * inside; col = new float[]{0.86f, 0.89f, 0.93f}; dark = 0.2f; grade = new float[]{0.8f, 0.88f, 1.0f}; gradeA = 0.28f;
                     double a = t.e(0, 1); wx += Math.cos(a) * 0.05 * I * inside; wz += Math.sin(a) * 0.05 * I * inside;
                 }
@@ -106,6 +110,7 @@ public final class Atmosphere {
             if (grade != null && gradeA * inside > tGA) { tGR = grade[0]; tGG = grade[1]; tGB = grade[2]; tGA = gradeA * inside; }
             tVig = Math.max(tVig, inside * (0.25f + I * 0.08f));
         }
+        suppressVanillaRain = snowOverride;
         if (colourWeight > 0) { tFogR /= colourWeight; tFogG /= colourWeight; tFogB /= colourWeight; tFogBlend = Math.min(0.85f, colourWeight); }
         windX += (wx - windX) * 0.05; windZ += (wz - windZ) * 0.05;
 
