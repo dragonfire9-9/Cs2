@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "natural_disasters",
+  "version": "${version}",
+  "name": "Cataclysm: Natural Disasters",
+  "description": "Cinematic, physically interactive natural disasters with a fully animated first-person Disaster Remote, natural weather-driven disaster formation and an emergency management interface.",
+  "authors": ["Cataclysm Team"],
+  "license": "MIT",
+  "icon": "assets/natural_disasters/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.cataclysm.disasters.NaturalDisasters"],
+    "client": ["com.cataclysm.disasters.client.NaturalDisastersClient"]
+  },
+  "mixins": [
+    "natural_disasters.mixins.json",
+    { "config": "natural_disasters.client.mixins.json", "environment": "client" }
+  ],
+  "accessWidener": "natural_disasters.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

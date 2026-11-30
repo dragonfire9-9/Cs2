@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "nd_autotest",
+  "version": "1.0.0",
+  "name": "Natural Disasters Automated Visual Test",
+  "environment": "client",
+  "entrypoints": { "client": ["com.cataclysm.disasters.autotest.AutoTest"] },
+  "depends": { "natural_disasters": "*" }
+}
