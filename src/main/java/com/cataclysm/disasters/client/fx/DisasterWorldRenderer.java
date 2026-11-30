@@ -36,8 +36,9 @@ public final class DisasterWorldRenderer {
         float pt = ctx.tickCounter().getGameTimeDeltaPartialTick(false);
         float ip = ClientDisasterState.interp(pt);
         Vec3 cam = ctx.camera().getPosition();
+        // The model-view stack already carries the camera rotation at this stage (LevelRenderer pushes it),
+        // so geometry is supplied in camera-relative world axes with an identity pose.
         PoseStack pose = new PoseStack();
-        pose.mulPose(ctx.positionMatrix());
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         float time = (mc.level.getGameTime() + pt) / 20f;
         float bright = Mth.clamp(mc.level.getSkyDarken(pt) * (1 - Atmosphere.skyDark * 0.45f) + Atmosphere.flash * 0.8f, 0.12f, 1.2f);
