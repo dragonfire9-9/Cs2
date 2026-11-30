@@ -272,9 +272,7 @@ public final class SignatureEffects {
     static void volcanoGlow(PoseStack pose, MultiBufferSource buf, ClientDisasterState.Tracked t, float ip, double y, float time, Vec3 cam, double x, double z) {
         float phase = t.e(0, ip), vent = t.e(1, ip), power = t.e(3, ip);
         if (phase < 1) return;
-        VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(GLOW));
-        PoseStack.Pose p = pose.last();
-        float vr = (float) (vent - y);
+        PoseStack.Pose p;
         float flick = 0.85f + 0.15f * Mth.sin(time * 11);
         Vector3f c = new Vector3f((float) (x - cam.x), (float) (vent - cam.y) + 1, (float) (z - cam.z));
         int I = t.intensity();
@@ -282,21 +280,20 @@ public final class SignatureEffects {
         pose.pushPose();
         pose.translate(-(x - cam.x), -(y - cam.y), -(z - cam.z));
         p = pose.last();
-        billboard(vc, p, c, (6 + I * 3) * (0.4f + power), col(1f, 0.4f, 0.1f, 0.65f * flick * Math.min(1, power + 0.3f)));
-        billboard(vc, p, new Vector3f(c).add(0, 4, 0), (3 + I * 1.5f) * (0.5f + power), col(1f, 0.85f, 0.5f, 0.5f * flick));
+        billboard(buf.getBuffer(RenderType.entityTranslucentEmissive(GLOW)), p, c, (6 + I * 3) * (0.4f + power), col(1f, 0.4f, 0.1f, 0.65f * flick * Math.min(1, power + 0.3f)));
+        billboard(buf.getBuffer(RenderType.entityTranslucentEmissive(GLOW)), p, new Vector3f(c).add(0, 4, 0), (3 + I * 1.5f) * (0.5f + power), col(1f, 0.85f, 0.5f, 0.5f * flick));
         // volcanic lightning inside the ash plume
         if (phase == 2 && power > 0.3f && I >= 3) {
             int slot = (int) (time * 4);
             if (hash(slot, t.cur.id()) < 0.18f + I * 0.04f) {
-                VertexConsumer lv = buf.getBuffer(RenderType.entityTranslucentEmissive(STREAK));
                 float H = 60 + I * 30 * power;
                 Vector3f a = new Vector3f(c).add((hash(slot, 3) - 0.5f) * 20, 10 + hash(slot, 4) * H * 0.5f, (hash(slot, 5) - 0.5f) * 20);
                 for (int seg = 0; seg < 7; seg++) {
                     Vector3f b = new Vector3f(a).add((hash(slot * 7 + seg, 6) - 0.5f) * 9, (hash(slot * 7 + seg, 7) - 0.65f) * 10, (hash(slot * 7 + seg, 8) - 0.5f) * 9);
-                    ribbon(lv, p, a, b, 0.7f, col(0.85f, 0.8f, 1f, 0.95f), col(1, 1, 1, 1));
+                    ribbon(buf.getBuffer(RenderType.entityTranslucentEmissive(STREAK)), p, a, b, 0.7f, col(0.85f, 0.8f, 1f, 0.95f), col(1, 1, 1, 1));
                     a = b;
                 }
-                billboard(vc, p, a, 10, col(0.8f, 0.75f, 1f, 0.4f));
+                billboard(buf.getBuffer(RenderType.entityTranslucentEmissive(GLOW)), p, a, 10, col(0.8f, 0.75f, 1f, 0.4f));
             }
         }
         pose.popPose();
@@ -335,11 +332,12 @@ public final class SignatureEffects {
         int I = t.intensity();
         int n = 5 + I * 5;
         float dx = Mth.cos(radiant), dz = Mth.sin(radiant);
-        VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(STREAK));
-        VertexConsumer gv = buf.getBuffer(RenderType.entityTranslucentEmissive(GLOW));
         pose.pushPose();
         pose.translate(-(x - cam.x), -(y - cam.y), -(z - cam.z));
         PoseStack.Pose p = pose.last();
+        for (int pass = 0; pass < 2; pass++) {
+        // pass 0: trails, pass 1: glowing heads (one render type per pass; switching types ends the other builder)
+        VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(pass == 0 ? STREAK : GLOW));
         for (int i = 0; i < n; i++) {
             float period = 2.2f + hash(i, 1) * 3.5f;
             float local = time + hash(i, 2) * period;
@@ -355,8 +353,9 @@ public final class SignatureEffects {
             Vector3f tail = new Vector3f(head).sub(dx * len, -len * 0.45f, dz * len);
             float a = Mth.sin(life * Mth.PI) * s;
             float warm = hash(key, 8);
-            ribbon(vc, p, tail, head, 0.9f + hash(key, 9) * 0.8f, col(1, 0.7f, 0.4f, 0), col(1, 0.85f + warm * 0.15f, 0.6f + warm * 0.4f, a));
-            billboard(gv, p, head, 2.2f, col(1, 0.9f, 0.7f, a * 0.9f));
+            if (pass == 0) ribbon(vc, p, tail, head, 0.9f + hash(key, 9) * 0.8f, col(1, 0.7f, 0.4f, 0), col(1, 0.85f + warm * 0.15f, 0.6f + warm * 0.4f, a));
+            else billboard(vc, p, head, 2.2f, col(1, 0.9f, 0.7f, a * 0.9f));
+        }
         }
         pose.popPose();
     }
