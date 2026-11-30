@@ -144,6 +144,16 @@ public class AutoTest implements ClientModInitializer {
             step(4, () -> shot("unequip"));
             step(40, () -> cmd("disaster stop"));
         }
+        if (script.equals("mesh")) {
+            step(20, () -> { cmd("gamemode creative"); var ab = mc().player.getAbilities(); ab.flying = true; mc().player.onUpdateAbilities(); cmd("tp @s ~ ~25 ~"); });
+            step(20, () -> cmd("disaster start tornado 4 ^ ^-25 ^90"));
+            step(160, () -> aim("look"));
+            step(2, () -> shot("mesh_tornado"));
+            step(5, () -> { mc().player.setYRot(180); mc().player.setXRot(0); mc().player.yRotO = 180; mc().player.xRotO = 0; });
+            step(3, () -> shot("mesh_debug_north"));
+            step(20, () -> { mc().player.setXRot(-60); });
+            step(2, () -> shot("mesh_up"));
+        }
         if (script.equals("full") || script.equals("disasters")) {
             // type, intensity, ticks before first shot, ticks before second shot, view mode
             // type, intensity, ticks before first shot, ticks before second shot, view mode, spawn distance ahead

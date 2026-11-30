@@ -58,7 +58,8 @@ public final class ClientDisasterState {
                 t.prev = s; t.cur = s;
                 DISASTERS.put(s.id(), t);
             } else {
-                t.prev = interpolated(t, interp);
+                // continue from what is currently on screen (interp counts ticks since the last update)
+                t.prev = interpolated(t, Mth.clamp(interp / 4f, 0, 1));
                 t.cur = s;
             }
             t.lastUpdate = now;

@@ -29,7 +29,12 @@ public final class DisasterWorldRenderer {
 
     private DisasterWorldRenderer() {}
 
+    private static int dbgFrames;
+
     public static void render(WorldRenderContext ctx) {
+        if (Boolean.getBoolean("nd.debugRender") && dbgFrames++ % 120 == 0)
+            NaturalDisasters.LOG.info("[render-debug] fog={}..{} shape={} rd={} disasters={} meshes={} strengths={}", com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(), com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd(), com.mojang.blaze3d.systems.RenderSystem.getShaderFogShape(), Minecraft.getInstance().options.getEffectiveRenderDistance(), ClientDisasterState.DISASTERS.size(), DisasterConfig.get().renderFunnelMeshes,
+                    ClientDisasterState.DISASTERS.values().stream().map(t -> t.type() + ":" + t.smoothStrength + "@" + Math.round(t.horizontalDistance(ctx.camera().getPosition())) + " e0=" + t.cur.e0() + " e1=" + t.cur.e1() + " y=" + t.cur.y() + " camY=" + ctx.camera().getPosition().y).toList());
         if (!DisasterConfig.get().renderFunnelMeshes || ClientDisasterState.DISASTERS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -40,6 +45,10 @@ public final class DisasterWorldRenderer {
         // so geometry is supplied in camera-relative world axes with an identity pose.
         PoseStack pose = new PoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        // Entity shaders multiply by the lightmap and overlay textures, which vanilla has already unbound by
+        // this stage of the frame; without them every vertex comes out fully transparent.
+        ctx.lightmapTextureManager().turnOnLightLayer();
+        mc.gameRenderer.overlayTexture().setupOverlayColor();
         float time = (mc.level.getGameTime() + pt) / 20f;
         float bright = Mth.clamp(mc.level.getSkyDarken(pt) * (1 - Atmosphere.skyDark * 0.45f) + Atmosphere.flash * 0.8f, 0.12f, 1.2f);
 
@@ -63,6 +72,8 @@ public final class DisasterWorldRenderer {
         }
         SignatureEffects.curtains(pose, buffers, cam, time, bright);
         buffers.endBatch();
+        mc.gameRenderer.overlayTexture().teardownOverlayColor();
+        ctx.lightmapTextureManager().turnOffLightLayer();
     }
 
     // ------------------------------------------------------------------ meshes
@@ -113,16 +124,19 @@ public final class DisasterWorldRenderer {
         for (int layer = 0; layer < 3; layer++) {
             float lr = 1f + layer * 0.22f;
             float spin = time * (2.2f + intensity * 0.5f) * (layer == 1 ? -0.7f : 1f);
-            float alpha = (layer == 0 ? 0.92f : layer == 1 ? 0.55f : 0.3f) * s;
+            float alpha = (layer == 0 ? 1f : layer == 1 ? 0.6f : 0.32f) * Math.min(1, s * 1.4f);
             for (int i = 0; i < slices; i++) {
                 float f0 = i / (float) slices, f1 = (i + 1) / (float) slices;
                 float y0 = f0 * H, y1 = f1 * H;
                 float r0 = radiusAt(f0, fr, intensity) * lr, r1 = radiusAt(f1, fr, intensity) * lr;
                 float ox0 = sway(f0, time), oz0 = sway(f0 + 3.1f, time * 0.8f), ox1 = sway(f1, time), oz1 = sway(f1 + 3.1f, time * 0.8f);
-                float shade0 = bright * (0.55f + 0.35f * f0), shade1 = bright * (0.55f + 0.35f * f1);
+                // dense, dark condensation funnel: darkest and dust-stained near the ground, greyer aloft
+                float b = Math.max(0.28f, bright);
+                float shade0 = b * (0.3f + 0.22f * f0 + layer * 0.08f), shade1 = b * (0.3f + 0.22f * f1 + layer * 0.08f);
                 float a0 = alpha * Math.min(1, f0 * 8 + 0.4f), a1 = alpha * Math.min(1, f1 * 8 + 0.4f);
                 band(vc, p, 20, y0, r0, y1, r1, ox0, oz0, ox1, oz1, spin, f0 * 2 - time * 0.6f, f1 * 2 - time * 0.6f,
-                        col(shade0 * 0.92f, shade0 * 0.95f, shade0, a0), col(shade1 * 0.92f, shade1 * 0.95f, shade1, a1), 2);
+                        col(shade0 * (1.08f - f0 * 0.12f), shade0 * (0.98f - f0 * 0.02f), shade0 * (0.86f + f0 * 0.14f), a0),
+                        col(shade1 * (1.08f - f1 * 0.12f), shade1 * (0.98f - f1 * 0.02f), shade1 * (0.86f + f1 * 0.14f), a1), 2);
             }
         }
         // debris cloud at the base
@@ -130,7 +144,7 @@ public final class DisasterWorldRenderer {
         for (int k = 0; k < 2; k++) {
             float spin = time * (3f + k);
             band(vc, p, 24, 0, dr * (0.7f + k * 0.3f), 6 + intensity * 2, dr * (1.1f + k * 0.35f), 0, 0, 0, 0, spin, 0, 1,
-                    col(bright * 0.55f, bright * 0.47f, bright * 0.38f, 0.55f * s), col(bright * 0.55f, bright * 0.5f, bright * 0.45f, 0), 3);
+                    col(Math.max(0.28f, bright) * 0.5f, Math.max(0.28f, bright) * 0.41f, Math.max(0.28f, bright) * 0.31f, 0.85f * s), col(Math.max(0.28f, bright) * 0.55f, Math.max(0.28f, bright) * 0.48f, Math.max(0.28f, bright) * 0.4f, 0), 3);
         }
         // rotating wall cloud
         VertexConsumer cv = buf.getBuffer(RenderType.entityTranslucent(CLOUD));

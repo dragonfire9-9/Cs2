@@ -48,7 +48,7 @@ public final class Atmosphere {
             switch (type) {
                 case TORNADO -> {
                     float near = (float) Mth.clamp(1 - d / (r * 2.5f + 40), 0, 1) * s;
-                    fog = 1 - 0.45f * near; col = new float[]{0.36f, 0.38f, 0.42f}; dark = 0.6f * near; grade = new float[]{0.7f, 0.78f, 0.85f}; gradeA = 0.22f * near;
+                    fog = 1 - 0.22f * near; col = new float[]{0.36f, 0.38f, 0.42f}; dark = 0.6f * near; grade = new float[]{0.7f, 0.78f, 0.85f}; gradeA = 0.22f * near;
                     float fr = t.e(0, 1);
                     if (d < fr * 3) tShake = Math.max(tShake, (float) (1 - d / (fr * 3)) * 0.25f * I * s);
                     inside = near;

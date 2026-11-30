@@ -332,7 +332,7 @@ def funnel_texture():
     v = n * 0.6 + streak[None, :] * 0.5
     a = np.zeros((h, w, 4))
     a[..., 0] = 120 + v * 90; a[..., 1] = 124 + v * 90; a[..., 2] = 132 + v * 88
-    a[..., 3] = np.clip(0.35 + v * 0.75, 0, 1) * 255
+    a[..., 3] = np.clip(0.68 + v * 0.4, 0, 1) * 255
     return Image.fromarray(clamp8(a))
 
 def cloud_texture(seed=5, dark=False):
