@@ -131,8 +131,11 @@ public class AutoTest implements ClientModInitializer {
                     {"wildfire", "4", "300", "200", "look"}, {"blizzard", "4", "260", "120", "flat"}, {"sandstorm", "4", "200", "240", "wind"},
                     {"meteor_shower", "5", "160", "120", "sky"}, {"windstorm", "5", "200", "100", "cross"}, {"landslide", "4", "120", "120", "look"},
                     {"drought", "4", "300", "200", "flat"}, {"hailstorm", "4", "200", "120", "flat"}, {"tsunami", "4", "260", "160", "look"}};
+            int[] slot = {0};
             for (String[] d : list) {
-                step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); cmd("tp @s 0 ~ 0"); mc().player.getInventory().selected = 1; });
+                final int sx = 400 + (slot[0]++) * 300;
+                step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); cmd("spreadplayers " + sx + " 300 0 40 false @s"); mc().player.getInventory().selected = 1; });
+                step(100, () -> cmd("spreadplayers " + sx + " 300 0 40 false @s"));
                 step(60, () -> cmd("disaster start " + d[0] + " " + d[1]));
                 step(Integer.parseInt(d[2]), () -> { aim(d[4]); });
                 step(2, () -> shot(d[0] + "_a"));
