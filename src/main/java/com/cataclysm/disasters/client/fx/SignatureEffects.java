@@ -212,7 +212,7 @@ public final class SignatureEffects {
         float fx = Mth.cos(flow), fz = Mth.sin(flow);
         int n = 12;
         float step = 2 * R / n;
-        float a = 0.78f * Math.max(0.4f, t.smoothStrength);
+        float a = 0.9f * Math.max(0.5f, t.smoothStrength);
         for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
             float x0 = -R + i * step, z0 = -R + j * step, x1 = x0 + step, z1 = z0 + step;
             float[][] q = {{x0, z0}, {x0, z1}, {x1, z1}, {x1, z0}};
@@ -259,9 +259,13 @@ public final class SignatureEffects {
             float r = 2 + age * speed;
             if (r > R) continue;
             float fade = (1 - r / R) * shake;
-            float h = 0.8f + shake * 2.5f * (1 - r / R);
-            band(vc, p, 48, -0.3f, r, h, r + 1.5f + h * 0.6f, 0, 0, 0, 0, time * 0.1f + k, 1, 0.4f,
-                    col(bright * 0.75f, bright * 0.62f, bright * 0.48f, 0.7f * fade), col(bright * 0.8f, bright * 0.7f, bright * 0.58f, 0), Math.max(3, r / 5));
+            float h = 1.6f + shake * 4.5f * (1 - r / R);
+            float bb = Math.max(0.35f, bright);
+            // a rolling wall of dust kicked up by the surface wave, with a dense lip at the ground
+            band(vc, p, 56, -0.5f, r, h, r + 2.5f + h * 0.7f, 0, 0, 0, 0, time * 0.1f + k, 1, 0.3f,
+                    col(bb * 0.62f, bb * 0.5f, bb * 0.36f, Math.min(1, 1.1f * fade)), col(bb * 0.78f, bb * 0.68f, bb * 0.55f, 0), Math.max(3, r / 5));
+            band(vc, p, 56, -0.4f, r - 0.8f, h * 0.45f, r + 0.6f, 0, 0, 0, 0, -time * 0.2f + k, 1, 0.5f,
+                    col(bb * 0.55f, bb * 0.44f, bb * 0.32f, Math.min(1, 0.9f * fade)), col(bb * 0.7f, bb * 0.6f, bb * 0.48f, 0.2f * fade), Math.max(3, r / 4));
         }
     }
 
