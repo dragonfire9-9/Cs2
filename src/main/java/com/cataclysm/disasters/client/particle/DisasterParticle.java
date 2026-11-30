@@ -38,7 +38,7 @@ public class DisasterParticle extends TextureSheetParticle {
             case SNOW -> { s = 0.07f + random.nextFloat() * 0.07f; lifetime = 50 + random.nextInt(30); gravity = 0.05f; hasPhysics = true; }
             case SAND -> { s = 0.04f + random.nextFloat() * 0.04f; lifetime = 30 + random.nextInt(25); gravity = 0.02f; }
             case HAIL -> { s = 0.05f + random.nextFloat() * 0.06f; lifetime = 18 + random.nextInt(12); gravity = 1f; hasPhysics = true; }
-            case RAIN -> { s = 0.05f; lifetime = 24; gravity = 0; a = 0.7f; hasPhysics = true; }
+            case RAIN -> { s = 0.05f; lifetime = 24; gravity = 0; a = 0.38f; hasPhysics = true; setColor(0.85f, 0.9f, 1f); }
             case SPRAY -> { s = 0.8f + random.nextFloat() * 1.4f; lifetime = 30 + random.nextInt(30); gravity = 0.08f; a = 0.7f; }
             case LEAF -> { s = 0.12f + random.nextFloat() * 0.08f; lifetime = 80 + random.nextInt(60); gravity = 0.03f; }
             case FUNNEL -> { s = 2.5f + random.nextFloat() * 3.5f; lifetime = 30 + random.nextInt(25); a = 0.65f; }
@@ -121,7 +121,7 @@ public class DisasterParticle extends TextureSheetParticle {
         if (dir.lengthSquared() < 1e-6) dir.set(0, -1, 0);
         dir.normalize().mul(0.9f);
         Vector3f toCam = new Vector3f(x, y, z).normalize();
-        Vector3f side = new Vector3f(dir).cross(toCam).normalize().mul(0.03f);
+        Vector3f side = new Vector3f(dir).cross(toCam).normalize().mul(0.012f);
         int light = getLightColor(pt);
         float u0 = getU0(), u1 = getU1(), v0 = getV0(), v1 = getV1();
         vc.addVertex(x - side.x, y - side.y, z - side.z).setUv(u1, v1).setColor(rCol, gCol, bCol, alpha).setLight(light);

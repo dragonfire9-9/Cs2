@@ -171,7 +171,7 @@ public final class ClientEffects {
 
     /** Torrential, wind-slanted rain streaks around the camera (only where the sky is open). */
     private static void stormRain(ClientLevel level, Vec3 p, double amount, double wx, double wz, double speed) {
-        int n = (int) (amount * 40 * DisasterConfig.get().particleDensity);
+        int n = (int) (amount * 18 * DisasterConfig.get().particleDensity);
         for (int i = 0; i < n; i++) {
             double x = p.x + (R.nextDouble() * 2 - 1) * 14, z = p.z + (R.nextDouble() * 2 - 1) * 14;
             int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));

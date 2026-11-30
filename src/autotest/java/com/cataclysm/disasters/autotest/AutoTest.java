@@ -116,7 +116,7 @@ public class AutoTest implements ClientModInitializer {
     }
 
     private void buildScript(String script) {
-        step(1, () -> { cmd("gamemode survival"); cmd("time set 6000"); cmd("weather clear"); cmd("effect give @s minecraft:resistance infinite 255 true"); cmd("effect give @s minecraft:regeneration infinite 255 true"); cmd("effect give @s minecraft:saturation infinite 255 true"); });
+        step(1, () -> { cmd("gamemode creative"); cmd("time set 6000"); cmd("weather clear"); cmd("effect give @s minecraft:resistance infinite 255 true"); cmd("effect give @s minecraft:regeneration infinite 255 true"); cmd("effect give @s minecraft:saturation infinite 255 true"); });
         step(40, () -> { cmd("clear"); cmd("give @s natural_disasters:disaster_remote"); mc().player.getInventory().selected = 1; });
         if (script.equals("full") || script.equals("remote")) {
             step(10, () -> mc().player.getInventory().selected = 0);
@@ -146,19 +146,21 @@ public class AutoTest implements ClientModInitializer {
         }
         if (script.equals("full") || script.equals("disasters")) {
             // type, intensity, ticks before first shot, ticks before second shot, view mode
+            // type, intensity, ticks before first shot, ticks before second shot, view mode, spawn distance ahead
             String[][] list = {
-                    {"tornado", "4", "200", "200", "look"}, {"supercell", "4", "160", "160", "look"}, {"hurricane", "4", "260", "120", "up"},
-                    {"flash_flood", "4", "400", "300", "down"}, {"earthquake", "4", "200", "160", "down"}, {"volcano", "3", "600", "400", "look"},
-                    {"wildfire", "4", "300", "200", "look"}, {"blizzard", "4", "260", "120", "flat"}, {"sandstorm", "4", "200", "240", "wind"},
-                    {"meteor_shower", "5", "160", "120", "sky"}, {"windstorm", "5", "200", "100", "cross"}, {"landslide", "4", "120", "120", "look"},
-                    {"drought", "4", "300", "200", "flat"}, {"hailstorm", "4", "200", "120", "flat"}, {"tsunami", "4", "260", "160", "look"}};
+                    {"tornado", "4", "160", "200", "look", "120"}, {"supercell", "4", "200", "120", "up", "60"}, {"hurricane", "4", "300", "100", "up", "0"},
+                    {"flash_flood", "4", "400", "300", "down", "20"}, {"earthquake", "4", "200", "160", "down", "12"}, {"volcano", "3", "600", "400", "look", "70"},
+                    {"wildfire", "4", "300", "200", "look", "35"}, {"blizzard", "4", "260", "120", "flat", "0"}, {"sandstorm", "4", "200", "240", "wind", "0"},
+                    {"meteor_shower", "5", "160", "120", "sky", "0"}, {"windstorm", "5", "200", "100", "cross", "0"}, {"landslide", "4", "100", "100", "look", "25"},
+                    {"drought", "4", "300", "200", "flat", "0"}, {"hailstorm", "4", "200", "120", "flat", "0"}, {"tsunami", "4", "260", "160", "look", "0"}};
             int[] slot = {0};
             for (String[] d : list) {
                 final int idx = slot[0]++;
                 final boolean coast = d[0].equals("tsunami") || d[0].equals("hurricane");
                 step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); int[] c = findLand(idx, coast); cmd("spreadplayers " + c[0] + " " + c[1] + " 0 8 false @s"); mc().player.getInventory().selected = 1; });
                 step(100, () -> { int[] c = findLand(idx, coast); cmd("spreadplayers " + c[0] + " " + c[1] + " 0 8 false @s"); });
-                step(60, () -> cmd("disaster start " + d[0] + " " + d[1]));
+                step(40, () -> { cmd("gamemode creative"); var ab = mc().player.getAbilities(); ab.flying = true; mc().player.onUpdateAbilities(); cmd("tp @s ~ ~4 ~"); });
+                step(20, () -> cmd("disaster start " + d[0] + " " + d[1] + " ^ ^-4 ^" + d[5]));
                 step(Integer.parseInt(d[2]), () -> { aim(d[4]); });
                 step(2, () -> shot(d[0] + "_a"));
                 step(Integer.parseInt(d[3]), () -> aim(d[4]));
