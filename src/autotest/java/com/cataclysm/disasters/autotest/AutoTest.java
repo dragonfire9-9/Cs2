@@ -41,6 +41,27 @@ public class AutoTest implements ClientModInitializer {
     }
     private void step(int wait, Runnable r) { steps.add(new Step(wait, r)); }
 
+    /** Finds a dry-land column (or a coastline when {@code coast}) far enough from earlier test sites. */
+    private static int[] findLand(int idx, boolean coast) {
+        var level = mc().getSingleplayerServer().overworld();
+        double angle = idx * 2.39996;
+        for (int r = 350; r < 3000; r += 40) {
+            for (int k = 0; k < 24; k++) {
+                double a = angle + k * 0.26;
+                int x = (int) (Math.cos(a) * (r + idx * 60)), z = (int) (Math.sin(a) * (r + idx * 60));
+                var b = level.getUncachedNoiseBiome(x >> 2, 16, z >> 2);
+                boolean water = b.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || b.is(net.minecraft.tags.BiomeTags.IS_RIVER) || b.is(net.minecraft.tags.BiomeTags.IS_BEACH);
+                boolean mountain = b.is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN);
+                if (coast) {
+                    if (water || mountain) continue;
+                    var near = level.getUncachedNoiseBiome((x + 64) >> 2, 16, z >> 2);
+                    if (near.is(net.minecraft.tags.BiomeTags.IS_OCEAN)) return new int[]{x, z};
+                } else if (!water && !mountain) return new int[]{x, z};
+            }
+        }
+        return new int[]{0, 0};
+    }
+
     /** Points the camera at the signature effect of the nearest disaster. */
     private static void aim(String mode) {
         var p = mc().player;
@@ -133,9 +154,10 @@ public class AutoTest implements ClientModInitializer {
                     {"drought", "4", "300", "200", "flat"}, {"hailstorm", "4", "200", "120", "flat"}, {"tsunami", "4", "260", "160", "look"}};
             int[] slot = {0};
             for (String[] d : list) {
-                final int sx = 400 + (slot[0]++) * 300;
-                step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); cmd("spreadplayers " + sx + " 300 0 40 false @s"); mc().player.getInventory().selected = 1; });
-                step(100, () -> cmd("spreadplayers " + sx + " 300 0 40 false @s"));
+                final int idx = slot[0]++;
+                final boolean coast = d[0].equals("tsunami") || d[0].equals("hurricane");
+                step(20, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("time set 6000"); cmd("weather clear"); int[] c = findLand(idx, coast); cmd("spreadplayers " + c[0] + " " + c[1] + " 0 8 false @s"); mc().player.getInventory().selected = 1; });
+                step(100, () -> { int[] c = findLand(idx, coast); cmd("spreadplayers " + c[0] + " " + c[1] + " 0 8 false @s"); });
                 step(60, () -> cmd("disaster start " + d[0] + " " + d[1]));
                 step(Integer.parseInt(d[2]), () -> { aim(d[4]); });
                 step(2, () -> shot(d[0] + "_a"));
