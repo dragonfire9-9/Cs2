@@ -29,7 +29,6 @@ loom {
             source sourceSets.autotest
             runDir "run-autotest"
             vmArg "-Dnd.autotest.script=" + (project.findProperty("ndScript") ?: "full")
-            vmArg "-Dnd.debugRender=true"
             programArgs "--width", "1280", "--height", "720"
         }
     }
