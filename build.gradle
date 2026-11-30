@@ -57,3 +57,12 @@ java {
 }
 
 jar { from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } } }
+
+// Launches the *release* jar in a real (intermediary-mapped) Fabric production client, exactly like a player's install.
+tasks.register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(configurations.productionMods)
+    runDir = file("run-prod")
+}
+configurations { productionMods }
+dependencies { productionMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}" }

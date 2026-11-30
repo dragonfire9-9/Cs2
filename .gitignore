@@ -6,3 +6,4 @@ out/
 *.iml
 .idea/
 tools/__pycache__/
+run-prod/
