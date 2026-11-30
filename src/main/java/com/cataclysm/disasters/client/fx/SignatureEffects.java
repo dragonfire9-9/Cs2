@@ -374,7 +374,7 @@ public final class SignatureEffects {
         pose.pushPose();
         pose.translate(-(x - cam.x), -(y - cam.y), -(z - cam.z));
         PoseStack.Pose p = pose.last();
-        int n = 14 + I * 6;
+        int n = 26 + I * 9;
         float box = 26, speed = 18 + I * 7;
         for (int i = 0; i < n; i++) {
             float along = ((hash(i, 1) * box * 2 + time * speed * (0.8f + hash(i, 2) * 0.5f)) % (box * 2)) - box;
@@ -384,7 +384,8 @@ public final class SignatureEffects {
             float len = 3 + hash(i, 5) * 5 + I;
             Vector3f tail = new Vector3f(head).sub(dx * len, Mth.sin(time * 3 + i) * 0.3f, dz * len);
             float fade = Mth.clamp(1 - Math.abs(along) / box, 0, 1);
-            ribbon(vc, p, tail, head, 0.06f + hash(i, 6) * 0.06f, col(bright, bright, bright, 0), col(bright, bright, bright, 0.45f * inside * gust * fade));
+            float wb = Math.max(0.55f, bright);
+            ribbon(vc, p, tail, head, 0.09f + hash(i, 6) * 0.12f, col(wb, wb, wb, 0), col(wb, wb, wb, Math.min(0.85f, 0.75f * inside * (0.5f + gust * 0.6f) * fade)));
         }
         pose.popPose();
     }

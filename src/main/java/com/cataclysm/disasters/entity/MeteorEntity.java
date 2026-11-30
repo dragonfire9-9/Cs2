@@ -75,14 +75,16 @@ public class MeteorEntity extends DisasterProjectile {
     protected void clientEffects() {
         float s = getSize();
         Vec3 v = getDeltaMovement();
-        int n = 2 + (int) (s * 2);
+        int n = 1 + (int) (s * 1.5f);
         for (int i = 0; i < n; i++) {
             double t = random.nextDouble();
             double x = getX() - v.x * t, y = getY() + s * 0.4 - v.y * t, z = getZ() - v.z * t;
-            level().addParticle(ParticleTypes.FLAME, x + random.nextGaussian() * 0.2 * s, y + random.nextGaussian() * 0.2 * s, z + random.nextGaussian() * 0.2 * s, 0, 0, 0);
-            level().addParticle(ModParticles.SMOKE, x, y, z, v.x * -0.05, 0.02, v.z * -0.05);
+            // incandescent head, sparks, and a thin smoke wake (kept sparse so the sky stays readable)
+            level().addParticle(ModParticles.FIRE_TONGUE, x + random.nextGaussian() * 0.15 * s, y + random.nextGaussian() * 0.15 * s, z + random.nextGaussian() * 0.15 * s, 0, 0, 0);
             if (random.nextInt(2) == 0) level().addParticle(ModParticles.EMBER, x, y, z, random.nextGaussian() * 0.1, random.nextGaussian() * 0.1, random.nextGaussian() * 0.1);
         }
+        if (random.nextFloat() < 0.25f + s * 0.05f)
+            level().addParticle(ModParticles.SMOKE, getX() - v.x * 2, getY() - v.y * 2, getZ() - v.z * 2, v.x * -0.03, 0.01, v.z * -0.03);
     }
 
     @Override
