@@ -12,7 +12,6 @@ public final class DisasterPreview {
     private DisasterPreview() {}
 
     public static void draw(GuiGraphics g, DisasterType type, int intensity, int x, int y, int w, int h, float t) {
-        g.enableScissor(x, y, x + w, y + h);
         float k = 0.6f + intensity * 0.2f;
         int ground = y + h - 14;
         switch (type) {
@@ -226,7 +225,6 @@ public final class DisasterPreview {
                 }
             }
         }
-        g.disableScissor();
     }
 
     private static int gray(int v) { v = Mth.clamp(v, 0, 255); return v << 16 | v << 8 | v; }

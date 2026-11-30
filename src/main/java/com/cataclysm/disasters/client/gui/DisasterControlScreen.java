@@ -161,7 +161,7 @@ public class DisasterControlScreen extends Screen {
             if (sel) g.fill(x + 2, ry, x + 4, ry + rowH - 1, ACCENT);
             int idx = t.ordinal();
             g.blit(ICONS, x + 6, ry + 2, 16, 16, (idx % 4) * 32, (idx / 4) * 32, 32, 32, 128, 128);
-            g.drawString(font, t.displayName, x + 26, ry + 2, sel ? 0xFFFFFFFF : 0xFFB8D8C8, false);
+            g.drawString(font, font.plainSubstrByWidth(t.displayName, w - 32), x + 26, ry + 2, sel ? 0xFFFFFFFF : 0xFFB8D8C8, false);
             float r = idx < risk.length ? risk[idx] : 0;
             int bw = 50;
             g.fill(x + 26, ry + 13, x + 26 + bw, ry + 15, 0x40FFFFFF);
@@ -195,7 +195,9 @@ public class DisasterControlScreen extends Screen {
         // animated preview
         int pw = 150, ph = 92;
         g.fill(x + 5, y + 5, x + 7 + pw, y + 7 + ph, ACCENT_DIM);
-        DisasterPreview.draw(g, t, intensity, sx(x + 6) == 0 ? x + 6 : x + 6, y + 6, pw, ph, time());
+        g.enableScissor(sx(x + 6), sy(y + 6), sx(x + 6 + pw), sy(y + 6 + ph));
+        DisasterPreview.draw(g, t, intensity, x + 6, y + 6, pw, ph, time());
+        g.disableScissor();
         g.drawString(font, "LIVE SIM", x + 9, y + 9, 0xC0FFFFFF, false);
         // title & stats
         int tx = x + pw + 14;
@@ -230,11 +232,10 @@ public class DisasterControlScreen extends Screen {
         // actions
         int by = y + 182;
         boolean arming = ClientDisasterState.countdownSeconds >= 0;
-        buttons.add(new Btn(1, x, by, 120, 20, arming ? "ARMING T-" + ClientDisasterState.countdownSeconds : "⚠ ACTIVATE", RED, !arming));
-        buttons.add(new Btn(2, x + 124, by, 100, 20, "STAND DOWN AREA", 0xFF3A6A8A, true));
-        buttons.add(new Btn(3, x + 228, by, 60, 20, "ALL CLEAR", 0xFF3A6A8A, true));
-        buttons.add(new Btn(4, x + w - 40, by, 40, 20, "EXIT", 0xFF2A3A36, true));
-        if (arming) buttons.add(new Btn(5, x + 292, by, 0, 0, "", 0, false));
+        buttons.add(new Btn(1, x, by, 100, 20, arming ? "ARMING T-" + ClientDisasterState.countdownSeconds : "⚠ ACTIVATE", RED, !arming));
+        buttons.add(new Btn(2, x + 104, by, 96, 20, "STAND DOWN AREA", 0xFF3A6A8A, true));
+        buttons.add(new Btn(3, x + 204, by, 62, 20, "ALL CLEAR", 0xFF3A6A8A, true));
+        buttons.add(new Btn(4, x + 270, by, w - 270, 20, "EXIT", 0xFF2A3A36, true));
         if (System.currentTimeMillis() - ClientDisasterState.lastResultAt < 4000)
             g.drawString(font, ClientDisasterState.lastResult, x, by + 24, ClientDisasterState.lastResultOk ? ACCENT : RED, false);
     }

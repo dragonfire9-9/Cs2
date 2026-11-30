@@ -30,7 +30,7 @@ def v(*a):
 
 # ----------------------------------------------------------------------------- device layout
 
-DEVICE_REST_POS = v(4.6, -5.6, -13.0)
+DEVICE_REST_POS = v(4.3, -3.9, -12.6)
 DEVICE_REST_ROT = v(-26.0, -19.0, 4.0)
 BUTTON_LOCAL = v(0.0, -1.6, 1.62)          # top centre of the red cap
 FACE_NORMAL_LOCAL = v(0, 0, 1)
@@ -91,8 +91,8 @@ def solve_arm(shoulder_nominal, hand_target, length=ARM_LEN):
     return shoulder, v(a, b, 0.0)
 
 RIGHT_SHOULDER = v(11.5, -16.5, -2.5)
-LEFT_SHOULDER = v(-10.5, -16.0, -3.0)
-LEFT_HIDDEN = v(-8.5, -17.5, -9.0)
+LEFT_SHOULDER = v(-13.5, -10.5, -1.5)
+LEFT_HIDDEN = v(-12.0, -15.5, -6.0)
 
 def device_point(local, pos, rot):
     return pos + euler(rot) @ local

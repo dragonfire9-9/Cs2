@@ -42,7 +42,11 @@ public final class HudOverlay {
         if (alert != null && now - alert.time() < 9000) {
             float age = (now - alert.time()) / 1000f;
             float slide = Mth.clamp(age * 4, 0, 1) * Mth.clamp((9 - age) * 2, 0, 1);
-            int bw = 260, bh = 34, x = (w - bw) / 2, y = (int) (-bh + (bh + 6) * slide);
+            String title = "\u26A0 " + alert.type().displayName.toUpperCase() + (alert.natural() ? " WARNING" : " INITIATED");
+            Vec3 p = mc.player.position();
+            double dx = alert.pos().x - p.x, dz = alert.pos().z - p.z;
+            String sub = "Level " + alert.intensity() + " " + DisasterType.intensityName(alert.intensity()) + " \u2022 " + Math.round(Math.sqrt(dx * dx + dz * dz)) + "m " + ClientDisasterState.compass(dx, dz) + " \u2022 Seek shelter";
+            int bw = Math.min(w - 8, Math.max(mc.font.width(title), mc.font.width(sub)) + 44), bh = 34, x = (w - bw) / 2, y = (int) (-bh + (bh + 6) * slide);
             boolean blink = (now / 300) % 2 == 0;
             g.fill(x, y, x + bw, y + bh, 0xE0200808);
             g.fill(x, y, x + bw, y + 3, blink ? 0xFFE8382E : 0xFF801A14);
@@ -50,11 +54,7 @@ public final class HudOverlay {
             int idx = alert.type().ordinal();
             RenderSystem.enableBlend();
             g.blit(ICONS, x + 6, y + 6, 22, 22, (idx % 4) * 32, (idx / 4) * 32, 32, 32, 128, 128);
-            String title = "⚠ " + alert.type().displayName.toUpperCase() + (alert.natural() ? " WARNING" : " INITIATED");
             g.drawString(mc.font, title, x + 34, y + 7, blink ? 0xFFFF5A4A : 0xFFFFFFFF, false);
-            Vec3 p = mc.player.position();
-            double dx = alert.pos().x - p.x, dz = alert.pos().z - p.z;
-            String sub = "Level " + alert.intensity() + " " + DisasterType.intensityName(alert.intensity()) + " • " + Math.round(Math.sqrt(dx * dx + dz * dz)) + "m " + ClientDisasterState.compass(dx, dz) + " • Seek shelter";
             g.drawString(mc.font, sub, x + 34, y + 19, 0xFFE0C890, false);
         }
         // inside a disaster
