@@ -49,6 +49,12 @@ public final class DisasterWorldRenderer {
         // this stage of the frame; without them every vertex comes out fully transparent.
         ctx.lightmapTextureManager().turnOnLightLayer();
         mc.gameRenderer.overlayTexture().setupOverlayColor();
+        // Storm fog is tuned for the terrain; giant structures (cloud bases, funnels, plumes) are lit volumes that
+        // should still read as silhouettes through it, so they get a longer, softer fog range of their own.
+        float fogStart = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(), fogEnd = com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd();
+        float terrainEnd = mc.gameRenderer.getRenderDistance();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Math.max(fogStart, terrainEnd * 0.55f));
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(Math.max(fogEnd, Math.max(terrainEnd * 1.7f, 320)));
         float time = (mc.level.getGameTime() + pt) / 20f;
         float bright = Mth.clamp(mc.level.getSkyDarken(pt) * (1 - Atmosphere.skyDark * 0.45f) + Atmosphere.flash * 0.8f, 0.12f, 1.2f);
 
@@ -72,6 +78,8 @@ public final class DisasterWorldRenderer {
         }
         SignatureEffects.curtains(pose, buffers, cam, time, bright);
         buffers.endBatch();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogStart);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(fogEnd);
         mc.gameRenderer.overlayTexture().teardownOverlayColor();
         ctx.lightmapTextureManager().turnOffLightLayer();
     }
