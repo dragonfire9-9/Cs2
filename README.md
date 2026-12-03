@@ -29,8 +29,30 @@ emergency control unit with its own first-person animations.
   the armed disaster and level, the T-minus countdown, a scrolling line for the nearest active disaster, and a
   risk warning.
 
-### Control interface
-Press the button and the menu opens when the finger bottoms out. It shows:
+### Designating and firing (inspired by Stink-O's [Orbital Laser](https://github.com/Stink-O/orbital-laser))
+* **Tap** the button (right-click) to open the **disaster wheel**. **R** also opens it.
+* **Hold** the button to fire. The off hand reaches in while a ring fills around the crosshair in the disaster's colour,
+  with a themed phrase such as `LOADING THE FAULT`. When the finger bottoms out the button, the disaster is designated
+  **exactly where you aim**, up to `remoteRange` (160 blocks by default). Otherwise you get `NO TARGET IN RANGE`. You
+  can also aim at water.
+* While you hold the remote, the target is marked on the ground: the loaded disaster's footprint at true scale (dashed
+  ring for everything it touches, solid ring for the area it destroys, plus its core), a turning reticle, and a pillar
+  of light that tightens as you charge.
+* The **loaded disaster's mark** sits over the hotbar, showing its icon, name, level and whether terrain damage is on.
+
+### Disaster wheel
+* The five categories (ATMOSPHERIC, HYDROLOGICAL, GEOLOGICAL, CLIMATIC, COSMIC) appear one at a time as blades
+  around a hub. To change category, use the side arrows, the scroll wheel, the ← and → keys, or right-click.
+* The **hub** maps the disaster you're pointing at from above and to scale: what it touches, what it destroys, its
+  core or crater, distance rings, and **YOU** at the distance you are aiming from. Its **intensity** row (1–5) sits
+  underneath.
+* The **plate** below shows the live animated preview, what the disaster does to you, AREA, RUNS, RANGE, how many
+  times you have **FIRED** it, and what this intensity level means. Each blade is marked LOADED or UNFIRED.
+* **TERRAIN DAMAGE** (top left) switches block destruction for the whole server; it needs operator clearance if
+  configured. **STAND DOWN** ends every active disaster. **DETAILS** opens the full interface described below.
+
+### Control interface (DETAILS)
+The full interface opens from the wheel's DETAILS button. It shows:
 * all 15 disasters, each with an icon, a local risk bar and a threat rating;
 * an animated preview of the selected disaster that changes with the chosen intensity;
 * threat level, difficulty, a description, the number of active events nearby and an intensity selector
