@@ -10,6 +10,14 @@ import net.minecraft.world.phys.Vec3;
 public final class DisasterPlacement {
     private DisasterPlacement() {}
 
+    /** Places a disaster on the designated point: on the surface there (water surface for sea-borne disasters). */
+    public static Vec3 at(ServerLevel level, Vec3 aim, DisasterType type) {
+        int x = Mth.floor(aim.x), z = Mth.floor(aim.z);
+        int y = DisasterUtil.surfaceY(level, x, z, true);
+        if (y == Integer.MIN_VALUE) y = Mth.floor(aim.y);
+        return new Vec3(x + 0.5, y, z + 0.5);
+    }
+
     public static Vec3 forPlayer(ServerLevel level, ServerPlayer player, DisasterType type) {
         double ahead = switch (type) {
             case TORNADO -> 55; case SUPERCELL -> 70; case HURRICANE -> 110; case VOLCANO -> 48; case WILDFIRE -> 22;

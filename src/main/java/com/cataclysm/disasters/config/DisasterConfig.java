@@ -44,7 +44,9 @@ public final class DisasterConfig {
         public boolean dropItemsFromDestroyedBlocks = false;
         /** Whether non-operators may trigger disasters with the remote. */
         public boolean remoteRequiresOp = false;
-        public int remoteCountdownSeconds = 5;
+        public int remoteCountdownSeconds = 3;
+        /** How far the remote can designate a target (blocks). */
+        public int remoteRange = 160;
         public boolean seasons = true;
         public int seasonLengthDays = 8;
         public boolean naturalAlerts = true;

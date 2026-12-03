@@ -35,6 +35,8 @@ public final class ClientDisasterState {
 
     public static final Map<Integer, Tracked> DISASTERS = new LinkedHashMap<>();
     public static Conditions conditions = Conditions.empty();
+    public static boolean terrainDamage = true;
+    public static int range = 160;
     public static int countdownType = -1, countdownIntensity, countdownSeconds = -1;
     public static long countdownSetAt;
     public static String lastResult = "";

@@ -31,6 +31,15 @@ public final class ModNetwork {
         PayloadTypeRegistry.playC2S().register(Payloads.Activate.TYPE, Payloads.Activate.CODEC);
         PayloadTypeRegistry.playC2S().register(Payloads.Select.TYPE, Payloads.Select.CODEC);
         PayloadTypeRegistry.playC2S().register(Payloads.Cancel.TYPE, Payloads.Cancel.CODEC);
+        PayloadTypeRegistry.playC2S().register(Payloads.ToggleTerrain.TYPE, Payloads.ToggleTerrain.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.ToggleTerrain.TYPE, (p, ctx) -> ctx.server().execute(() -> {
+            ServerPlayer player = ctx.player();
+            if (!mayControl(player)) { reply(player, false, "Operator clearance required"); return; }
+            DisasterConfig.get().blockDestruction = p.on();
+            DisasterConfig.save();
+            reply(player, true, "Terrain damage " + (p.on() ? "ON" : "OFF"));
+            syncEnvironment(player.serverLevel(), DisasterManager.get(player.serverLevel()));
+        }));
 
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Select.TYPE, (p, ctx) -> ctx.server().execute(() -> {
             ItemStack stack = remoteInHand(ctx.player());
@@ -74,7 +83,16 @@ public final class ModNetwork {
         int intensity = Mth.clamp(p.intensity(), 1, 5);
         if (!DisasterConfig.isEnabled(type.id)) { reply(player, false, type.displayName + " is disabled on this server"); return; }
         stack.set(ModComponents.REMOTE_STATE, new RemoteState(type.ordinal(), intensity));
-        Vec3 target = DisasterPlacement.forPlayer(player.serverLevel(), player, type);
+        Vec3 target;
+        if (p.targeted()) {
+            Vec3 aim = new Vec3(p.x(), p.y(), p.z());
+            int range = DisasterConfig.get().remoteRange;
+            if (aim.distanceTo(player.getEyePosition()) > range + 8 || !player.serverLevel().isLoaded(BlockPos.containing(aim))) {
+                reply(player, false, "NO TARGET IN RANGE");
+                return;
+            }
+            target = DisasterPlacement.at(player.serverLevel(), aim, type);
+        } else target = DisasterPlacement.forPlayer(player.serverLevel(), player, type);
         DisasterManager.get(player.serverLevel()).schedule(player, type, intensity, target);
         reply(player, true, "Arming " + type.displayName);
     }
@@ -116,7 +134,7 @@ public final class ModNetwork {
     public static void syncEnvironment(ServerLevel level, DisasterManager m) {
         for (ServerPlayer sp : level.players()) {
             Conditions c = m.environment.sample(level, sp.blockPosition(), m);
-            ServerPlayNetworking.send(sp, new Payloads.Environment(c));
+            ServerPlayNetworking.send(sp, new Payloads.Environment(c, DisasterConfig.get().blockDestruction, DisasterConfig.get().remoteRange));
         }
     }
 }

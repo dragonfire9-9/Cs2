@@ -90,11 +90,15 @@ public final class DeviceScreen {
             double d = n.horizontalDistance(p);
             line = ClientDisasterState.DISASTERS.size() + " ACTIVE | " + n.type().displayName.toUpperCase() + " " + (d < n.radius() ? "HERE" : Math.round(d) + "m " + ClientDisasterState.compass(n.cur.x() - p.x, n.cur.z() - p.z));
         }
-        // ticker
-        int tw = font.width(line);
-        float scroll = tw > W - 4 ? (time * 22f) % (tw + 40) : 0;
-        str(font, m, buffers, line, 2 - scroll, 66, level >= 2 ? argb(alpha, 255, 170, 90) : text);
-        if (scroll > 0) str(font, m, buffers, line, 2 - scroll + tw + 40, 66, level >= 2 ? argb(alpha, 255, 170, 90) : text);
+        // ticker: a character-window marquee so the text never leaves the glass
+        if (font.width(line) > W - 4) {
+            String loop = line + "   \u2022   ";
+            int start = (int) (time * 6) % loop.length();
+            String doubled = loop + loop;
+            String window = doubled.substring(start);
+            line = font.plainSubstrByWidth(window, W - 4);
+        }
+        str(font, m, buffers, line, 2, 66, level >= 2 ? argb(alpha, 255, 170, 90) : text);
         String warn = warning();
         str(font, m, buffers, shorten(font, warn, W - 4), 2, 78, level >= 3 && blink ? argb(alpha, 255, 80, 70) : dim);
         pose.popPose();

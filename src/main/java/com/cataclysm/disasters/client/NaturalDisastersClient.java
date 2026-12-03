@@ -37,11 +37,12 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 public class NaturalDisastersClient implements ClientModInitializer {
-    public static KeyMapping inspectKey;
+    public static KeyMapping inspectKey, wheelKey;
 
     @Override
     public void onInitializeClient() {
-        DisasterRemoteItem.clientUseHook = hand -> RemoteAnimator.INSTANCE.onUse(hand);
+        // the use key is read directly by the animator (tap = wheel, hold = fire at the crosshair)
+        DisasterRemoteItem.clientUseHook = hand -> {};
         BuiltinItemRendererRegistry.INSTANCE.register(ModItems.DISASTER_REMOTE, RemoteRenderer.INSTANCE);
         RemoteAnimator.INSTANCE.setUnequipCallback(() -> {
             var r = Minecraft.getInstance().gameRenderer.itemInHandRenderer;
@@ -69,10 +70,15 @@ public class NaturalDisastersClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.VOLCANIC_BOMB, DisasterEntityRenderers.Bomb::new);
         EntityRendererRegistry.register(ModEntities.HAILSTONE, DisasterEntityRenderers.Hail::new);
 
+        wheelKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.natural_disasters.wheel", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.natural_disasters"));
         inspectKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.natural_disasters.inspect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, "key.categories.natural_disasters"));
 
         ClientPlayNetworking.registerGlobalReceiver(Payloads.SyncDisasters.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientDisasterState.accept(p.disasters())));
-        ClientPlayNetworking.registerGlobalReceiver(Payloads.Environment.TYPE, (p, ctx) -> ctx.client().execute(() -> ClientDisasterState.conditions = p.conditions()));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.Environment.TYPE, (p, ctx) -> ctx.client().execute(() -> {
+            ClientDisasterState.conditions = p.conditions();
+            ClientDisasterState.terrainDamage = p.terrainDamage();
+            ClientDisasterState.range = p.range();
+        }));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Countdown.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             ClientDisasterState.countdownType = p.disaster();
             ClientDisasterState.countdownIntensity = p.intensity();
@@ -103,8 +109,16 @@ public class NaturalDisastersClient implements ClientModInitializer {
             ClientEffects.tick();
             DisasterSoundManager.tick();
             while (inspectKey.consumeClick()) RemoteAnimator.INSTANCE.onInspect();
+            while (wheelKey.consumeClick()) {
+                if (com.cataclysm.disasters.client.state.RemoteTargeting.holdingRemote() && mc.screen == null) {
+                    RemoteAnimator.INSTANCE.screenPower = 1;
+                    mc.setScreen(new com.cataclysm.disasters.client.gui.DisasterWheelScreen());
+                }
+            }
         });
+        WorldRenderEvents.START.register(ctx -> com.cataclysm.disasters.client.state.RemoteTargeting.update(ctx.tickCounter().getGameTimeDeltaPartialTick(false)));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(DisasterWorldRenderer::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(TargetMarker::render);
         HudRenderCallback.EVENT.register(HudOverlay::render);
 
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {

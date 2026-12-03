@@ -28,10 +28,12 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record Environment(Conditions conditions) implements CustomPacketPayload {
+    /** Local conditions plus the server settings the remote needs (terrain damage, targeting range). */
+    public record Environment(Conditions conditions, boolean terrainDamage, int range) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = Payloads.type("environment");
         public static final StreamCodec<RegistryFriendlyByteBuf, Environment> CODEC = StreamCodec.of(
-                (buf, p) -> p.conditions.write(buf), buf -> new Environment(Conditions.read(buf)));
+                (buf, p) -> { p.conditions.write(buf); buf.writeBoolean(p.terrainDamage); buf.writeVarInt(p.range); },
+                buf -> new Environment(Conditions.read(buf), buf.readBoolean(), buf.readVarInt()));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -62,10 +64,21 @@ public final class Payloads {
 
     // ---------------------------------------------------------------- client -> server
 
-    public record Activate(int disaster, int intensity) implements CustomPacketPayload {
+    /** Fire a disaster. With {@code targeted} the disaster forms at (x, y, z), the point the remote was aimed at. */
+    public record Activate(int disaster, int intensity, boolean targeted, double x, double y, double z) implements CustomPacketPayload {
+        public Activate(int disaster, int intensity) { this(disaster, intensity, false, 0, 0, 0); }
         public static final Type<Activate> TYPE = Payloads.type("activate");
         public static final StreamCodec<RegistryFriendlyByteBuf, Activate> CODEC = StreamCodec.of(
-                (buf, p) -> { buf.writeByte(p.disaster); buf.writeByte(p.intensity); }, buf -> new Activate(buf.readByte(), buf.readByte()));
+                (buf, p) -> { buf.writeByte(p.disaster); buf.writeByte(p.intensity); buf.writeBoolean(p.targeted); buf.writeDouble(p.x); buf.writeDouble(p.y); buf.writeDouble(p.z); },
+                buf -> new Activate(buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Switch terrain damage on or off (operator clearance as configured). */
+    public record ToggleTerrain(boolean on) implements CustomPacketPayload {
+        public static final Type<ToggleTerrain> TYPE = Payloads.type("toggle_terrain");
+        public static final StreamCodec<RegistryFriendlyByteBuf, ToggleTerrain> CODEC = StreamCodec.of(
+                (buf, p) -> buf.writeBoolean(p.on), buf -> new ToggleTerrain(buf.readBoolean()));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

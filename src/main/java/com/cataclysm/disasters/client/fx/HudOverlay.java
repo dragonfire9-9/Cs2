@@ -19,6 +19,57 @@ public final class HudOverlay {
 
     private HudOverlay() {}
 
+    /** The loaded disaster's mark over the hotbar, the charge ring round the crosshair, and NO TARGET IN RANGE. */
+    private static void designator(GuiGraphics g, Minecraft mc, int w, int h) {
+        if (mc.screen != null || !com.cataclysm.disasters.client.state.RemoteTargeting.holdingRemote()) return;
+        var anim = com.cataclysm.disasters.client.anim.RemoteAnimator.INSTANCE;
+        if (anim.state() == com.cataclysm.disasters.client.anim.RemoteAnimator.State.HIDDEN) return;
+        var sel = com.cataclysm.disasters.client.state.RemoteTargeting.loaded();
+        DisasterType t = DisasterType.byId(sel.disaster());
+        int color = 0xFF000000 | t.color;
+        long now = System.currentTimeMillis();
+        boolean charging = anim.isCharging();
+        int baseY = h - 62 - (mc.player.isCreative() ? 0 : 10);
+        // mark: icon, name, level and terrain damage state
+        String title = charging ? com.cataclysm.disasters.disaster.DisasterSpecs.chargeWords(t) : t.displayName.toUpperCase() + "  L" + sel.intensity();
+        String sub = "TERRAIN DAMAGE " + (ClientDisasterState.terrainDamage ? "ON" : "OFF");
+        int tw = Math.max(mc.font.width(title), (int) (mc.font.width(sub) * 0.75f)) + 22;
+        int x = (w - tw) / 2;
+        g.fill(x - 2, baseY - 2, x + tw + 2, baseY + 18, 0x90000000);
+        RenderSystem.enableBlend();
+        int idx = t.ordinal();
+        g.blit(ICONS, x, baseY, 16, 16, (idx % 4) * 32, (idx / 4) * 32, 32, 32, 128, 128);
+        g.drawString(mc.font, title, x + 20, baseY, charging ? color : 0xFFFFFFFF, true);
+        g.pose().pushPose();
+        g.pose().translate(x + 20, baseY + 10, 0);
+        g.pose().scale(0.75f, 0.75f, 1);
+        g.drawString(mc.font, sub, 0, 0, ClientDisasterState.terrainDamage ? 0xFFE0A060 : 0xFF70C0A0, true);
+        g.pose().popPose();
+        // charge ring round the crosshair
+        float c = anim.chargeProgress();
+        if (charging && c > 0) {
+            int cx = w / 2, cy = h / 2;
+            int n = 32;
+            for (int i = 0; i < n; i++) {
+                float a = -Mth.HALF_PI + i * Mth.TWO_PI / n;
+                boolean lit = i < c * n;
+                int px = cx + Math.round(Mth.cos(a) * 11), py = cy + Math.round(Mth.sin(a) * 11);
+                g.fill(px - 1, py - 1, px + 1, py + 1, lit ? color : 0x50FFFFFF);
+            }
+        }
+        if (now - com.cataclysm.disasters.client.state.RemoteTargeting.noTargetAt < 1800) {
+            String s = "NO TARGET IN RANGE";
+            g.drawString(mc.font, s, (w - mc.font.width(s)) / 2, h / 2 + 18, 0xFFFF5A4A, true);
+        } else if (com.cataclysm.disasters.client.state.RemoteTargeting.target != null && !charging && anim.state() == com.cataclysm.disasters.client.anim.RemoteAnimator.State.IDLE) {
+            String s = Math.round(com.cataclysm.disasters.client.state.RemoteTargeting.targetDistance) + "m";
+            g.pose().pushPose();
+            g.pose().translate(w / 2f + 8, h / 2f + 6, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(mc.font, s, 0, 0, 0xC0FFFFFF, true);
+            g.pose().popPose();
+        }
+    }
+
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
@@ -34,6 +85,7 @@ public final class HudOverlay {
             g.setColor(1, 1, 1, 1);
         }
         if (Atmosphere.flash > 0.02f) g.fill(0, 0, w, h, (int) (Atmosphere.flash * 150) << 24 | 0xEEF2FF);
+        designator(g, mc, w, h);
         if (!DisasterConfig.get().hudAlerts) return;
 
         // alert banner

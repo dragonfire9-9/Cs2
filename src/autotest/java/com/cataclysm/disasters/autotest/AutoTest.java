@@ -144,6 +144,32 @@ public class AutoTest implements ClientModInitializer {
             step(4, () -> shot("unequip"));
             step(40, () -> cmd("disaster stop"));
         }
+        if (script.equals("designator")) {
+            step(10, () -> mc().player.getInventory().selected = 0);
+            step(30, () -> { mc().player.setXRot(18); mc().player.xRotO = 18; });
+            step(4, () -> shot("d_aim_marker"));
+            // tap: opens the wheel
+            step(2, () -> mc().options.keyUse.setDown(true));
+            step(2, () -> mc().options.keyUse.setDown(false));
+            step(20, () -> shot("d_wheel"));
+            step(4, () -> { if (mc().screen instanceof com.cataclysm.disasters.client.gui.DisasterWheelScreen s) s.keyPressed(262, 0, 0); });
+            step(4, () -> { if (mc().screen instanceof com.cataclysm.disasters.client.gui.DisasterWheelScreen s) s.keyPressed(262, 0, 0); });
+            step(4, () -> { if (mc().screen instanceof com.cataclysm.disasters.client.gui.DisasterWheelScreen s) s.keyPressed(52, 0, 0); });
+            step(6, () -> shot("d_wheel_geo"));
+            step(2, () -> { if (mc().screen instanceof com.cataclysm.disasters.client.gui.DisasterWheelScreen s) s.keyPressed(257, 0, 0); });
+            step(30, () -> { mc().player.setXRot(22); mc().player.xRotO = 22; });
+            step(4, () -> shot("d_loaded_marker"));
+            // hold: fires at the crosshair when the finger bottoms out
+            step(2, () -> mc().options.keyUse.setDown(true));
+            step(6, () -> shot("d_charging"));
+            step(10, () -> shot("d_fired"));
+            step(4, () -> mc().options.keyUse.setDown(false));
+            step(30, () -> shot("d_countdown"));
+            step(120, () -> { mc().player.setXRot(5); mc().player.xRotO = 5; });
+            step(2, () -> shot("d_impact"));
+            step(160, () -> shot("d_impact_late"));
+            step(20, () -> cmd("disaster stop"));
+        }
         if (script.equals("mesh")) {
             step(20, () -> { cmd("gamemode creative"); var ab = mc().player.getAbilities(); ab.flying = true; mc().player.onUpdateAbilities(); cmd("tp @s ~ ~25 ~"); });
             step(20, () -> cmd("disaster start tornado 4 ^ ^-25 ^90"));

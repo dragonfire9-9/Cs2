@@ -37,6 +37,9 @@ public final class RemoteAnimator {
     private long lastNanos;
     private State queued;
     private boolean menuOpened;
+    // designator: a held button fires at the crosshair when the finger bottoms out, a tap opens the wheel
+    private boolean useDown, pressDecided, pressFires, fired;
+    private int chargeType = -1;
     private Runnable unequipDone = () -> {};
 
     // visual state for renderer
@@ -86,9 +89,25 @@ public final class RemoteAnimator {
     public void onUse(InteractionHand hand) {
         if (state == State.IDLE || state == State.EQUIP && time > 0.6f || state == State.INSPECT) {
             menuOpened = false;
+            pressDecided = false;
+            pressFires = false;
+            fired = false;
+            chargeType = com.cataclysm.disasters.client.state.RemoteTargeting.loaded().disaster();
             play("press", State.PRESS);
         }
     }
+
+    /** 0..1 while the button is being held towards a shot (the off hand travelling to the button). */
+    public float chargeProgress() {
+        if (state != State.PRESS || !useDown || clip == null) return fired ? 1 : 0;
+        if (pressDecided) return pressFires ? 1 : 0;
+        return Mth.clamp(time / CLICK_TIME, 0, 1);
+    }
+
+    public boolean isCharging() { return state == State.PRESS && useDown && (!pressDecided || pressFires); }
+    public int chargeType() { return chargeType; }
+
+    private static final float CLICK_TIME = 0.43f;
 
     public void onInspect() {
         if (state == State.IDLE) play("inspect", State.INSPECT);
@@ -116,6 +135,11 @@ public final class RemoteAnimator {
             if (mc.screen instanceof DisasterControlScreen) mc.setScreen(null);
             play("unequip", State.UNEQUIP);
         }
+        boolean down = holding && mc.screen == null && mc.options.keyUse.isDown();
+        if (down && !useDown) onUse(InteractionHand.MAIN_HAND);
+        useDown = down;
+        // a fire was made: once the button is let go the hand withdraws and the device plays its activation
+        if (state == State.HOLD && pressFires && !useDown) onMenuClosed(fired);
         ledPulse += 0.15f;
         if (screenFlash > 0) screenFlash = Math.max(0, screenFlash - 0.08f);
         if (state == State.IDLE || state == State.INSPECT || state == State.HOLD || state == State.ACTIVATE || state == State.RELEASE)
@@ -164,13 +188,16 @@ public final class RemoteAnimator {
         switch (ev) {
             case "pocket", "pull" -> sound(ModSounds.REMOTE_POCKET, ev.equals("pull") ? 1.25f : 1f, 0.6f);
             case "settle" -> { sound(ModSounds.REMOTE_BEEP, 1.6f, 0.25f); }
-            case "click" -> sound(ModSounds.REMOTE_CLICK, 1f, 0.9f);
+            case "click" -> {
+                sound(ModSounds.REMOTE_CLICK, 1f, 0.9f);
+                decidePress();
+            }
             case "release" -> sound(ModSounds.REMOTE_RELEASE, 1f, 0.6f);
             case "screen_on" -> { screenPower = 1; screenFlash = 1; sound(ModSounds.REMOTE_BEEP, 1.2f, 0.5f); }
             case "open_menu" -> {
-                if (!menuOpened && mc.player != null && mc.screen == null) {
+                if (!pressFires && !menuOpened && mc.player != null && mc.screen == null) {
                     menuOpened = true;
-                    mc.setScreen(new DisasterControlScreen());
+                    mc.setScreen(new com.cataclysm.disasters.client.gui.DisasterWheelScreen());
                 }
             }
             case "activate" -> { screenFlash = 1; sound(ModSounds.REMOTE_ACTIVATE, 1f, 0.8f); }
@@ -179,11 +206,32 @@ public final class RemoteAnimator {
         }
     }
 
+    /** Called as the finger bottoms out the button: still held means fire at the crosshair, released means a tap. */
+    private void decidePress() {
+        if (pressDecided) return;
+        pressDecided = true;
+        if (!useDown) return; // a tap: the wheel opens
+        pressFires = true;
+        var t = com.cataclysm.disasters.client.state.RemoteTargeting.target;
+        var sel = com.cataclysm.disasters.client.state.RemoteTargeting.loaded();
+        if (t == null) {
+            com.cataclysm.disasters.client.state.RemoteTargeting.noTargetAt = System.currentTimeMillis();
+            sound(ModSounds.REMOTE_DENIED, 1f, 0.7f);
+            return;
+        }
+        fired = true;
+        screenFlash = 1;
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                new com.cataclysm.disasters.network.Payloads.Activate(sel.disaster(), sel.intensity(), true, t.x, t.y, t.z));
+        com.cataclysm.disasters.client.state.RemoteTargeting.recordFired(com.cataclysm.disasters.disaster.DisasterType.byId(sel.disaster()).id);
+    }
+
     private void onClipEnd() {
         switch (state) {
             case EQUIP, INSPECT, ACTIVATE -> play("idle", State.IDLE);
             case PRESS -> {
                 state = State.HOLD;
+                if (pressFires) return;
                 if (!(Minecraft.getInstance().screen instanceof DisasterControlScreen) && menuOpened) onMenuClosed(false);
                 else if (!menuOpened) { play("release", State.RELEASE); }
             }
