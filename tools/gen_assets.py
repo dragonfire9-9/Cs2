@@ -253,6 +253,10 @@ def main(skip_sounds=False):
     save(textures.glow_texture(), "environment/glow.png")
     save(textures.streak_ribbon_texture(), "environment/streak.png")
     for k, im in textures.flame_frames().items(): save(im, f"particle/{k}.png")
+    save(textures.soft_sprite_sheet(), "environment/soft_particles.png")
+    env = os.path.join(ASSETS, "textures/environment")
+    for f in os.listdir(env):  # smooth (linear) sampling for the soft volumetric textures
+        if f.endswith(".png"): write_json(os.path.join(env, f + ".mcmeta"), {"texture": {"blur": True, "clamp": False}})
     for k, im in textures.particle_textures().items(): save(im, f"particle/{k}.png")
     icon = textures.mod_icon(); icon.save(os.path.join(ASSETS, "icon.png"))
     for name, texs in PARTICLES.items():

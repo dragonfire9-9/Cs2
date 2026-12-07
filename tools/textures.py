@@ -297,9 +297,9 @@ def particle_textures():
         if lumpy: arr[..., :3] *= (0.8 + n[..., None] * 0.35)
         arr[..., 3] = a * 255
         return Image.fromarray(clamp8(arr))
-    for i in range(4): out[f"smoke_{i}"] = soft(32, (200, 200, 200), 1.3, seed=10 + i, lumpy=0.9)
-    for i in range(4): out[f"dust_{i}"] = soft(32, (190, 170, 140), 1.5, seed=20 + i, lumpy=0.9, alpha=0.9)
-    for i in range(3): out[f"funnel_{i}"] = soft(32, (170, 175, 182), 1.1, seed=30 + i, lumpy=1.0)
+    for i in range(4): out[f"smoke_{i}"] = soft(64, (200, 200, 200), 1.3, seed=10 + i, lumpy=0.9)
+    for i in range(4): out[f"dust_{i}"] = soft(64, (190, 170, 140), 1.5, seed=20 + i, lumpy=0.9, alpha=0.9)
+    for i in range(3): out[f"funnel_{i}"] = soft(64, (170, 175, 182), 1.1, seed=30 + i, lumpy=1.0)
     for i in range(3):
         im = Image.new("RGBA", (8, 8), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         cols = [(90, 70, 50), (60, 90, 40), (120, 110, 100)][i]
@@ -319,14 +319,14 @@ def particle_textures():
     im = Image.new("RGBA", (4, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for y in range(16): d.point((1, y), fill=(190, 205, 225, int(60 + y * 10))); d.point((2, y), fill=(170, 190, 215, int(30 + y * 6)))
     out["rain"] = im
-    out["spray"] = soft(16, (235, 245, 255), 1.4, seed=50, lumpy=0.7)
+    out["spray"] = soft(32, (235, 245, 255), 1.4, seed=50, lumpy=0.7)
     im = Image.new("RGBA", (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.ellipse([2, 2, 61, 61], outline=(255, 240, 210, 200), width=4); d.ellipse([8, 8, 55, 55], outline=(255, 220, 180, 80), width=3)
     out["shockwave"] = im
     return out
 
 def funnel_texture():
-    w, h = 128, 128
+    w, h = 256, 256
     n = tileable_noise(w, h, cells=4, octaves=5, seed=3)
     streak = tileable_noise(w, 1, cells=16, octaves=3, seed=4)[0]
     yy, xx = np.mgrid[0:h, 0:w]
@@ -337,16 +337,17 @@ def funnel_texture():
     return Image.fromarray(clamp8(a))
 
 def cloud_texture(seed=5, dark=False):
-    w = h = 256
+    w = h = 512
     n = tileable_noise(w, h, cells=4, octaves=6, seed=seed)
     a = np.zeros((h, w, 4))
     base = 70 if dark else 150
     a[..., 0] = base + n * 80; a[..., 1] = base + 4 + n * 80; a[..., 2] = base + 14 + n * 82
-    a[..., 3] = np.clip((n - 0.25) * 1.8, 0, 1) * 255
+    t = np.clip((n - 0.2) / 0.6, 0, 1)
+    a[..., 3] = (t * t * (3 - 2 * t)) * 255  # smooth, soft-edged cloud cells
     return Image.fromarray(clamp8(a))
 
 def spiral_texture():
-    w = h = 256
+    w = h = 512
     yy, xx = np.mgrid[0:h, 0:w]
     cx = cy = (w - 1) / 2
     r = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / (w / 2)
@@ -362,7 +363,7 @@ def spiral_texture():
     return Image.fromarray(clamp8(a))
 
 def foam_texture():
-    w, h = 64, 64
+    w, h = 256, 256
     n = tileable_noise(w, h, cells=4, octaves=4, seed=11)
     a = np.zeros((h, w, 4))
     a[..., 0] = 170 + n * 85; a[..., 1] = 205 + n * 50; a[..., 2] = 225 + n * 30
@@ -370,7 +371,7 @@ def foam_texture():
     return Image.fromarray(clamp8(a))
 
 def smoke_column_texture():
-    w, h = 128, 128
+    w, h = 256, 256
     n = tileable_noise(w, h, cells=4, octaves=5, seed=21)
     a = np.zeros((h, w, 4))
     a[..., 0] = 55 + n * 70; a[..., 1] = 52 + n * 66; a[..., 2] = 50 + n * 62
@@ -448,7 +449,7 @@ def streak_texture(kind, seed=0):
 
 def dust_wall_texture():
     """Billowing dust cells for the haboob wall and landslide front (tileable horizontally)."""
-    w, h = 256, 128
+    w, h = 512, 256
     n = tileable_noise(w, h, cells=4, octaves=6, seed=31)
     yy = np.linspace(0, 1, h)[:, None]
     cells = np.clip(n * 1.25 - yy * 0.15, 0, 1)
@@ -458,7 +459,7 @@ def dust_wall_texture():
     return Image.fromarray(clamp8(a))
 
 def mud_water_texture():
-    w = h = 128
+    w = h = 256
     n = tileable_noise(w, h, cells=4, octaves=5, seed=41)
     foam = np.clip((tileable_noise(w, h, cells=8, octaves=3, seed=42) - 0.62) * 4, 0, 1)
     a = np.zeros((h, w, 4))
@@ -504,3 +505,47 @@ def flame_frames():
         d.polygon([(1, 3), (3, 1), (6, 2), (7, 5), (4, 7), (1, 6)], fill=c + (255,), outline=tuple(int(x * 0.6) for x in c) + (255,))
         out[f"rock_{i}"] = im
     return out
+
+def soft_sprite_sheet():
+    """512x512 sheet of 128px soft volumetric sprites (sampled linearly, unlike the particle atlas):
+    0-3 smoke puffs, 4-5 dust, 6-9 flame frames, 10-11 spray, 12-13 funnel cloud, 14 glow, 15 ember streak."""
+    S = 128
+    sheet = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    yy, xx = np.mgrid[0:S, 0:S]
+    c = (S - 1) / 2
+    r = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / (S / 2)
+    def puff(seed, tint, lumpy=1.0, falloff=1.4, density=1.0):
+        n = noise(S, S, 0.32, 4, seed)
+        n2 = noise(S, S, 0.6, 3, seed + 100)
+        edge = np.clip(1 - r * (0.9 + (n - 0.5) * 0.5 * lumpy), 0, 1)
+        a = edge ** falloff * (0.6 + 0.4 * n2) * density
+        a *= np.clip((1 - r) * 3, 0, 1)
+        arr = np.zeros((S, S, 4))
+        shade = 0.72 + 0.28 * n + 0.15 * (1 - yy / S)  # lighter tops, like sunlit billows
+        arr[..., :3] = np.array(tint)[None, None, :] * shade[..., None]
+        arr[..., 3] = np.clip(a, 0, 1) * 255
+        return Image.fromarray(clamp8(arr))
+    cells = []
+    for i in range(4): cells.append(puff(200 + i, (235, 235, 235)))
+    for i in range(2): cells.append(puff(220 + i, (225, 205, 175), lumpy=1.2, falloff=1.6, density=0.9))
+    for i in range(4):
+        n = noise(S, S, 0.5, 3, 240 + i)
+        up = 1 - yy / S  # 0 at the base (bottom of the cell), 1 at the tip
+        cx = c + np.sin(up * 6 + i * 1.7) * S * 0.06 * up
+        width = (1 - up) ** 0.7 * 0.32 + 0.03
+        dx = np.abs(xx - cx) / (S * width + 1e-6)
+        body = np.clip(1 - dx - (n - 0.5) * 0.6 * up, 0, 1) * np.clip((1 - up) / 0.12, 0, 1) * np.clip(up / 0.06, 0, 1)
+        core = np.clip(1 - dx * 1.8, 0, 1) * (1 - up)
+        arr = np.zeros((S, S, 4))
+        arr[..., 0] = 255; arr[..., 1] = 110 + 145 * core; arr[..., 2] = 30 + 170 * core ** 2
+        arr[..., 3] = np.clip(body ** 1.1, 0, 1) * 255
+        cells.append(Image.fromarray(clamp8(arr)).filter(ImageFilter.GaussianBlur(2.0)))
+    for i in range(2): cells.append(puff(260 + i, (240, 248, 255), lumpy=1.4, falloff=1.2, density=0.85))
+    for i in range(2): cells.append(puff(280 + i, (190, 194, 200), lumpy=1.1, falloff=1.0, density=1.0))
+    g = np.zeros((S, S, 4)); g[..., :3] = 255; g[..., 3] = np.clip(1 - r, 0, 1) ** 2.4 * 255
+    cells.append(Image.fromarray(clamp8(g)))
+    e = np.zeros((S, S, 4)); e[..., :3] = (255, 190, 90)
+    e[..., 3] = np.clip(1 - np.abs(xx - c) / (S * 0.06), 0, 1) * np.clip(1 - np.abs(yy - c) / (S * 0.45), 0, 1) * 255
+    cells.append(Image.fromarray(clamp8(e)).filter(ImageFilter.GaussianBlur(1.5)))
+    for i, im in enumerate(cells): sheet.alpha_composite(im, ((i % 4) * S, (i // 4) * S))
+    return sheet

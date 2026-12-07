@@ -99,7 +99,7 @@ public class NaturalDisastersClient implements ClientModInitializer {
             var player = Minecraft.getInstance().player;
             if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.literal("[EDCU-7] " + p.message()), true);
         }));
-        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> c.execute(() -> { ClientDisasterState.clear(); DisasterSoundManager.stopAll(); Atmosphere.reset(); }));
+        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> c.execute(() -> { ClientDisasterState.clear(); DisasterSoundManager.stopAll(); Atmosphere.reset(); SoftParticles.clear(); }));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level == null) return;
@@ -107,6 +107,7 @@ public class NaturalDisastersClient implements ClientModInitializer {
             RemoteAnimator.INSTANCE.clientTick();
             Atmosphere.tick();
             ClientEffects.tick();
+            SoftParticles.tick();
             DisasterSoundManager.tick();
             while (inspectKey.consumeClick()) RemoteAnimator.INSTANCE.onInspect();
             while (wheelKey.consumeClick()) {
@@ -118,12 +119,13 @@ public class NaturalDisastersClient implements ClientModInitializer {
         });
         WorldRenderEvents.START.register(ctx -> com.cataclysm.disasters.client.state.RemoteTargeting.update(ctx.tickCounter().getGameTimeDeltaPartialTick(false)));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(DisasterWorldRenderer::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(SoftParticles::render);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(TargetMarker::render);
         HudRenderCallback.EVENT.register(HudOverlay::render);
 
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override public ResourceLocation getFabricId() { return NaturalDisasters.id("remote_rig"); }
-            @Override public void onResourceManagerReload(ResourceManager manager) { RemoteAnimator.INSTANCE.reload(); }
+            @Override public void onResourceManagerReload(ResourceManager manager) { RemoteAnimator.INSTANCE.reload(); CinematicPost.invalidate(); }
         });
     }
 

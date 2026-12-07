@@ -74,17 +74,18 @@ public final class HudOverlay {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         int w = g.guiWidth(), h = g.guiHeight();
-        if (DisasterConfig.get().colorGrading && Atmosphere.gradeA > 0.005f) {
+        boolean post = CinematicPost.active();
+        if (!post && DisasterConfig.get().colorGrading && Atmosphere.gradeA > 0.005f) {
             int a = (int) (Mth.clamp(Atmosphere.gradeA, 0, 0.5f) * 255);
             g.fill(0, 0, w, h, a << 24 | (int) (Atmosphere.gradeR * 255) << 16 | (int) (Atmosphere.gradeG * 255) << 8 | (int) (Atmosphere.gradeB * 255));
         }
-        if (Atmosphere.vignette > 0.01f) {
+        if (!post && Atmosphere.vignette > 0.01f) {
             RenderSystem.enableBlend();
             g.setColor(1, 1, 1, Mth.clamp(Atmosphere.vignette, 0, 0.9f));
             g.blit(VIGNETTE, 0, 0, w, h, 0, 0, 256, 256, 256, 256);
             g.setColor(1, 1, 1, 1);
         }
-        if (Atmosphere.flash > 0.02f) g.fill(0, 0, w, h, (int) (Atmosphere.flash * 150) << 24 | 0xEEF2FF);
+        if (!post && Atmosphere.flash > 0.02f) g.fill(0, 0, w, h, (int) (Atmosphere.flash * 150) << 24 | 0xEEF2FF);
         designator(g, mc, w, h);
         if (!DisasterConfig.get().hudAlerts) return;
 

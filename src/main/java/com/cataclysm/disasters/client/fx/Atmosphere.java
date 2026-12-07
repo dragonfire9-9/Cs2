@@ -27,6 +27,9 @@ public final class Atmosphere {
     public static double windX, windZ;
     /** True while a blizzard's own snow should replace vanilla rain. */
     public static boolean suppressVanillaRain;
+    /** Heat shimmer strength, the last lightning strike's position and a glowing light source (lava vent). */
+    public static float heat, glowStrength;
+    public static Vec3 flashPos, glowPos;
     private static float tFog = 1, tFogR, tFogG, tFogB, tFogBlend, tSky, tGR, tGG, tGB, tGA, tVig, tShake;
     private static long shakeSeed;
 
@@ -38,6 +41,7 @@ public final class Atmosphere {
         double wx = Math.cos(ClientDisasterState.conditions.windDir()) * ClientDisasterState.conditions.windSpeed() * 0.01;
         double wz = Math.sin(ClientDisasterState.conditions.windDir()) * ClientDisasterState.conditions.windSpeed() * 0.01;
         float colourWeight = 0;
+        float tHeat = 0, tGlow = 0; Vec3 tGlowPos = null;
         boolean snowOverride = false;
         for (var t : ClientDisasterState.DISASTERS.values()) {
             double d = t.horizontalDistance(p);
@@ -80,14 +84,21 @@ public final class Atmosphere {
                     float phase = t.e(0, 1), erupt = t.e(3, 1);
                     float ash = (float) Mth.clamp(1 - d / (r * 1.8f + 60), 0, 1) * erupt * (I >= 3 ? 1 : 0.5f);
                     fog = 1 - 0.55f * ash; col = new float[]{0.26f, 0.21f, 0.19f}; dark = 0.65f * ash; grade = new float[]{1.0f, 0.62f, 0.45f}; gradeA = 0.3f * ash;
+                    if (phase == 2) {
+                        float near2 = (float) Mth.clamp(1 - d / (r * 2.5f + 80), 0, 1);
+                        tHeat = Math.max(tHeat, near2 * 0.9f);
+                        if (erupt * near2 > tGlow) { tGlow = erupt * (0.4f + near2 * 0.6f); tGlowPos = new Vec3(t.cur.x(), t.e(1, 1) + 4, t.cur.z()); }
+                    }
                     if (phase >= 1 && phase <= 2) tShake = Math.max(tShake, (float) Mth.clamp(1 - d / (r * 1.5f), 0, 1) * (phase == 2 ? 0.35f + 0.25f * erupt : 0.15f) * I * 0.35f);
                     inside = ash;
                 }
                 case WILDFIRE -> {
                     float near = (float) Mth.clamp(1 - (d - t.e(0, 1)) / 60, 0, 1) * s;
+                    tHeat = Math.max(tHeat, near * (0.5f + I * 0.1f));
                     fog = 1 - 0.4f * near; col = new float[]{0.55f, 0.36f, 0.22f}; dark = 0.25f * near; grade = new float[]{1.0f, 0.6f, 0.35f}; gradeA = 0.3f * near; inside = near;
                 }
-                case DROUGHT -> { fog = 1 - 0.18f * inside; col = new float[]{0.86f, 0.76f, 0.55f}; grade = new float[]{1.0f, 0.86f, 0.6f}; gradeA = 0.2f * I / 5f; }
+                case DROUGHT -> {
+                    tHeat = Math.max(tHeat, inside * (0.25f + I * 0.1f)); fog = 1 - 0.18f * inside; col = new float[]{0.86f, 0.76f, 0.55f}; grade = new float[]{1.0f, 0.86f, 0.6f}; gradeA = 0.2f * I / 5f; }
                 case EARTHQUAKE -> {
                     float sh = t.e(1, 1);
                     tShake = Math.max(tShake, sh * inside * (0.25f + I * 0.22f));
@@ -111,6 +122,7 @@ public final class Atmosphere {
             tVig = Math.max(tVig, inside * (0.25f + I * 0.08f));
         }
         suppressVanillaRain = snowOverride;
+        heat = tHeat; glowStrength += (tGlow - glowStrength) * 0.1f; if (tGlowPos != null) glowPos = tGlowPos; else if (glowStrength < 0.02f) glowPos = null;
         if (colourWeight > 0) { tFogR /= colourWeight; tFogG /= colourWeight; tFogB /= colourWeight; tFogBlend = Math.min(0.85f, colourWeight); }
         windX += (wx - windX) * 0.05; windZ += (wz - windZ) * 0.05;
 
@@ -131,7 +143,8 @@ public final class Atmosphere {
         if (DisasterConfig.get().lightningFlashes) {
             for (var e : mc.level.entitiesForRendering()) {
                 if (e instanceof LightningBolt && e.tickCount < 3 && e.distanceToSqr(mc.player) < 200 * 200) {
-                    flash = Math.max(flash, (float) (1 - Math.sqrt(e.distanceToSqr(mc.player)) / 220) * 0.75f);
+                    float f = (float) (1 - Math.sqrt(e.distanceToSqr(mc.player)) / 220) * 0.75f;
+                    if (f > flash) { flash = f; flashPos = e.position().add(0, 30, 0); }
                 }
             }
         }

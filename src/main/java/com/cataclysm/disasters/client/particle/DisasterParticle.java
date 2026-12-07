@@ -133,6 +133,8 @@ public class DisasterParticle extends TextureSheetParticle {
     public record Provider(SpriteSet sprites, Kind kind) implements ParticleProvider<SimpleParticleType> {
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double vx, double vy, double vz) {
+            var soft = com.cataclysm.disasters.client.fx.SoftParticles.kindFor(type);
+            if (soft != null) { com.cataclysm.disasters.client.fx.SoftParticles.spawn(soft, x, y, z, vx, vy, vz); return null; }
             return new DisasterParticle(level, x, y, z, vx, vy, vz, kind, sprites);
         }
     }

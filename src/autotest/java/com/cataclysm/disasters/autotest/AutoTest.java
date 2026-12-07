@@ -62,6 +62,19 @@ public class AutoTest implements ClientModInitializer {
         return new int[]{0, 0};
     }
 
+    /** Open grassland for long vistas. */
+    private static int[] findOpen() {
+        var level = mc().getSingleplayerServer().overworld();
+        for (int r = 200; r < 4000; r += 48) for (int k = 0; k < 24; k++) {
+            double a = k * 0.2618;
+            int x = (int) (Math.cos(a) * r), z = (int) (Math.sin(a) * r);
+            var b = level.getUncachedNoiseBiome(x >> 2, 16, z >> 2);
+            if (b.is(net.minecraft.world.level.biome.Biomes.PLAINS) || b.is(net.minecraft.world.level.biome.Biomes.SAVANNA) || b.is(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS) || b.is(net.minecraft.world.level.biome.Biomes.MEADOW))
+                return new int[]{x, z};
+        }
+        return new int[]{0, 0};
+    }
+
     /** Points the camera at the signature effect of the nearest disaster. */
     private static void aim(String mode) {
         var p = mc().player;
@@ -143,6 +156,35 @@ public class AutoTest implements ClientModInitializer {
             step(60, () -> mc().player.getInventory().selected = 1);
             step(4, () -> shot("unequip"));
             step(40, () -> cmd("disaster stop"));
+        }
+        if (script.equals("cine")) {
+            java.util.function.Consumer<String> fx = m -> com.cataclysm.disasters.config.DisasterConfig.get().cinematicPostFx = m;
+            step(10, () -> { cmd("gamemode creative"); var ab = mc().player.getAbilities(); ab.flying = true; mc().player.onUpdateAbilities(); int[] c = findOpen(); cmd("spreadplayers " + c[0] + " " + c[1] + " 0 4 false @s"); cmd("time set 12300"); });
+            step(120, () -> { cmd("tp @s ~ ~18 ~"); });
+            step(60, () -> { mc().player.setYRot(90); mc().player.setXRot(-6); mc().player.yRotO = 90; mc().player.xRotO = -6; });
+            step(4, () -> fx.accept("OFF"));
+            step(4, () -> shot("c_sunset_off"));
+            step(2, () -> fx.accept("FULL"));
+            step(20, () -> shot("c_sunset_full"));
+            step(2, () -> { cmd("time set 6000"); cmd("disaster start tornado 4 ^ ^-18 ^120"); });
+            step(220, () -> aim("look"));
+            step(2, () -> fx.accept("OFF"));
+            step(3, () -> shot("c_tornado_off"));
+            step(2, () -> fx.accept("FULL"));
+            step(20, () -> shot("c_tornado_full"));
+            step(2, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); cmd("weather clear"); cmd("time set 15000"); cmd("disaster start volcano 3 ^ ^-18 ^90"); });
+            step(700, () -> aim("look"));
+            step(2, () -> fx.accept("OFF"));
+            step(3, () -> shot("c_volcano_off"));
+            step(2, () -> fx.accept("FULL"));
+            step(20, () -> shot("c_volcano_full"));
+            step(2, () -> { cmd("disaster stop"); cmd("time set 7000"); cmd("disaster start wildfire 4 ^ ^-18 ^40"); });
+            step(300, () -> aim("look"));
+            step(2, () -> fx.accept("OFF"));
+            step(3, () -> shot("c_wildfire_off"));
+            step(2, () -> fx.accept("FULL"));
+            step(20, () -> shot("c_wildfire_full"));
+            step(10, () -> cmd("disaster stop"));
         }
         if (script.equals("designator")) {
             step(10, () -> mc().player.getInventory().selected = 0);

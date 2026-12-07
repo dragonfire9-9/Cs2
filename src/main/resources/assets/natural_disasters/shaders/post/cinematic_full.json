@@ -1,0 +1,161 @@
+{
+  "targets": [
+    "bright",
+    "swap",
+    "rays",
+    "final"
+  ],
+  "passes": [
+    {
+      "name": "nd_bright",
+      "intarget": "minecraft:main",
+      "outtarget": "bright",
+      "use_linear_filter": true
+    },
+    {
+      "name": "box_blur",
+      "intarget": "bright",
+      "outtarget": "swap",
+      "use_linear_filter": true,
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            8.0
+          ]
+        },
+        {
+          "name": "RadiusMultiplier",
+          "values": [
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "box_blur",
+      "intarget": "swap",
+      "outtarget": "bright",
+      "use_linear_filter": true,
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            8.0
+          ]
+        },
+        {
+          "name": "RadiusMultiplier",
+          "values": [
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "box_blur",
+      "intarget": "bright",
+      "outtarget": "swap",
+      "use_linear_filter": true,
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            8.0
+          ]
+        },
+        {
+          "name": "RadiusMultiplier",
+          "values": [
+            2.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "box_blur",
+      "intarget": "swap",
+      "outtarget": "bright",
+      "use_linear_filter": true,
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            8.0
+          ]
+        },
+        {
+          "name": "RadiusMultiplier",
+          "values": [
+            2.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nd_rays",
+      "intarget": "minecraft:main",
+      "outtarget": "rays",
+      "use_linear_filter": true,
+      "auxtargets": [
+        {
+          "name": "DepthSampler",
+          "id": "minecraft:main:depth"
+        }
+      ]
+    },
+    {
+      "name": "nd_cinema",
+      "intarget": "minecraft:main",
+      "outtarget": "final",
+      "use_linear_filter": true,
+      "auxtargets": [
+        {
+          "name": "DepthSampler",
+          "id": "minecraft:main:depth"
+        },
+        {
+          "name": "BloomSampler",
+          "id": "bright"
+        },
+        {
+          "name": "RaysSampler",
+          "id": "rays"
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "final",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}

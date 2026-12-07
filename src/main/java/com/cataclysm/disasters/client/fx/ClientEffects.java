@@ -26,7 +26,11 @@ public final class ClientEffects {
     private static boolean spend() { return budget-- > 0; }
 
     private static void add(ClientLevel l, ParticleOptions o, double x, double y, double z, double vx, double vy, double vz) {
-        if (spend()) l.addParticle(o, x, y, z, vx, vy, vz);
+        if (!spend()) return;
+        // Volumetric kinds skip vanilla's 32-block spawn cull so distant plumes and dust walls still read.
+        SoftParticles.Kind soft = SoftParticles.kindFor(o);
+        if (soft != null) SoftParticles.spawn(soft, x, y, z, vx, vy, vz);
+        else l.addParticle(o, x, y, z, vx, vy, vz);
     }
 
     public static void tick() {

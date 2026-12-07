@@ -152,3 +152,8 @@ python3 tools/gen_assets.py      # model, animations, .bbmodel, textures, partic
 `tools/rig.py` defines the device geometry and authors the animation clips by solving arm poses so the hand stays
 on the device grip and the fingertip lands on the button. `textures.py` paints the textures procedurally and
 `sounds.py` synthesizes the audio.
+
+## Cinematic rendering
+
+- **Post-processing** (`cinematicPostFx`: FULL / LITE / OFF): bloom with film halation, god rays from the sun, lightning and volcanic vents, depth-based aerial haze, heat shimmer, filmic tone curve, teal-orange split tone, per-disaster grade, vignette and film grain.
+- **Soft volumetric particles** (`softParticles`): smoke, dust, flame, spray and funnel debris use a linearly filtered 512px sprite sheet. They are sorted back-to-front, never write depth, fade near the lens, and burn additively for fire. Eruption columns are underlit by the vent. While a disaster is active, vanilla large smoke is converted to the same soft style.

@@ -63,6 +63,14 @@ public final class DisasterConfig {
         public boolean disasterSounds = true;
         public boolean hudAlerts = true;
         public int maxClientParticlesPerTick = 220;
+        /** Cinematic post-processing: FULL (bloom, light shafts, haze, grade), LITE (haze and grade only) or OFF. */
+        public String cinematicPostFx = "FULL";
+        /** Film-style soft volumetric sprites for smoke, dust, flame, spray and funnel debris. */
+        public boolean softParticles = true;
+        public boolean godRays = true;
+        public double filmGrain = 0.35;
+        /** Widescreen bars that fade in while you are inside a disaster. */
+        public boolean letterbox = false;
     }
 
     public static Data get() { return data; }

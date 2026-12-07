@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.cataclysm.disasters.mixin.client",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ItemInHandRendererMixin", "FogRendererMixin", "GameRendererMixin", "ClientLevelMixin", "LevelRendererMixin"],
+  "client": ["ItemInHandRendererMixin", "FogRendererMixin", "GameRendererMixin", "ClientLevelMixin", "LevelRendererMixin", "PostChainAccessor", "ParticleEngineMixin", "GameRendererPostMixin"],
   "injectors": { "defaultRequire": 1 }
 }
