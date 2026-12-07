@@ -33,6 +33,25 @@ public final class ModSounds {
     public static final SoundEvent DROUGHT = reg("disaster.drought");
     public static final SoundEvent THUNDER_DISTANT = reg("disaster.thunder");
     public static final SoundEvent STRUCTURE_CREAK = reg("disaster.creak");
+    public static final SoundEvent COUNTDOWN_TICK = reg("ui.countdown_tick");
+    public static final SoundEvent COUNTDOWN_RISER = reg("ui.countdown_riser");
+    public static final SoundEvent COUNTDOWN_GO = reg("ui.countdown_go");
+    public static final SoundEvent ARRIVAL = reg("event.arrival");
+    public static final SoundEvent MERGE = reg("event.merge");
+    public static final SoundEvent ACC_TORNADO = reg("accent.tornado");
+    public static final SoundEvent ACC_THUNDER = reg("accent.thunder");
+    public static final SoundEvent ACC_GUST = reg("accent.gust");
+    public static final SoundEvent ACC_WAVE = reg("accent.wave");
+    public static final SoundEvent ACC_QUAKE = reg("accent.quake");
+    public static final SoundEvent ACC_ROCKS = reg("accent.rocks");
+    public static final SoundEvent ACC_VOLCANO = reg("accent.volcano");
+    public static final SoundEvent ACC_FIRE = reg("accent.fire");
+    public static final SoundEvent ACC_METEOR = reg("accent.meteor");
+    public static final SoundEvent ACC_BLIZZARD = reg("accent.blizzard");
+    public static final SoundEvent ACC_FLOOD = reg("accent.flood");
+    public static final SoundEvent ACC_DROUGHT = reg("accent.drought");
+    public static final SoundEvent ACC_HAIL = reg("accent.hail");
+    public static final SoundEvent ACC_SAND = reg("accent.sand");
 
     private static SoundEvent reg(String name) {
         var id = NaturalDisasters.id(name);

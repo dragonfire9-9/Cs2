@@ -76,6 +76,33 @@ public class AutoTest implements ClientModInitializer {
     }
 
     /** Points the camera at the signature effect of the nearest disaster. */
+    /** Start a disaster on the real surface a given distance ahead of the player. */
+    private static void startAhead(String type, int level, double dist, double side) {
+        var p = mc().player;
+        double yaw = Math.toRadians(p.getYRot());
+        double fx = -Math.sin(yaw), fz = Math.cos(yaw);
+        double x = p.getX() + fx * dist - fz * side, z = p.getZ() + fz * dist + fx * side;
+        var server = mc().getSingleplayerServer().overworld();
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        mc().getSingleplayerServer().execute(() -> {
+            int y = server.getChunk(bx >> 4, bz >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx & 15, bz & 15) + 1;
+            mc().execute(() -> cmd(String.format(java.util.Locale.ROOT, "disaster start %s %d %.1f %d %.1f", type, level, x, y, z)));
+        });
+    }
+
+    /** Frame the fused catastrophe from a vantage point dist blocks away and height blocks above its ground. */
+    private static void view(double dist, double height) {
+        for (var t : com.cataclysm.disasters.client.state.ClientDisasterState.DISASTERS.values()) {
+            if (!t.cur.fused() || !t.cur.fusedLeader()) continue;
+            double cx = t.cur.x(), cz = t.cur.z();
+            int gy = (int) Math.max(t.cur.y(), t.type() == com.cataclysm.disasters.disaster.DisasterType.VOLCANO ? t.cur.e1() : t.cur.y());
+            double vx = cx - dist * 0.8, vz = cz - dist * 0.6;
+            int vy = gy + (int) height;
+            cmd(String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %.1f %d %.1f", vx, vy, vz, cx, gy + 18, cz));
+            return;
+        }
+    }
+
     private static void aim(String mode) {
         var p = mc().player;
         var t = com.cataclysm.disasters.client.state.ClientDisasterState.nearest(p.position());
@@ -184,6 +211,36 @@ public class AutoTest implements ClientModInitializer {
             step(3, () -> shot("c_wildfire_off"));
             step(2, () -> fx.accept("FULL"));
             step(20, () -> shot("c_wildfire_full"));
+            step(10, () -> cmd("disaster stop"));
+        }
+        if (script.equals("catastrophe")) {
+            Runnable cd3 = () -> { com.cataclysm.disasters.client.state.ClientDisasterState.countdownType = 0; com.cataclysm.disasters.client.state.ClientDisasterState.countdownIntensity = 4; };
+            step(10, () -> { cmd("gamemode creative"); var ab = mc().player.getAbilities(); ab.flying = true; mc().player.onUpdateAbilities(); int[] c = findOpen(); cmd("spreadplayers " + c[0] + " " + c[1] + " 0 4 false @s"); cmd("time set 6000"); cmd("weather clear"); });
+            step(120, () -> cmd("tp @s ~ ~22 ~"));
+            step(60, () -> { mc().player.setYRot(90); mc().player.setXRot(8); mc().player.yRotO = 90; mc().player.xRotO = 8; });
+            // countdown presentation (client side)
+            for (int sec = 3; sec >= 1; sec--) {
+                final int s2 = sec;
+                step(s2 == 3 ? 2 : 20, () -> { cd3.run(); com.cataclysm.disasters.client.state.ClientDisasterState.countdownSeconds = s2; com.cataclysm.disasters.client.state.ClientDisasterState.countdownSetAt = System.currentTimeMillis(); com.cataclysm.disasters.client.fx.CinematicHud.onCountdown(0, s2); });
+                step(s2 == 1 ? 2 : 9, () -> shot("k_countdown" + s2));
+            }
+            step(18, () -> { com.cataclysm.disasters.client.state.ClientDisasterState.countdownSeconds = -1; com.cataclysm.disasters.client.fx.CinematicHud.onCountdown(0, 0); });
+            step(5, () -> shot("k_launch"));
+            // firenado
+            step(40, () -> startAhead("volcano", 3, 80, 0));
+            step(300, () -> startAhead("tornado", 3, 80, 25));
+            step(70, () -> aim("look"));
+            step(25, () -> shot("k_merge_banner"));
+            step(200, () -> view(130, 30));
+            step(30, () -> shot("k_firenado"));
+            step(120, () -> view(85, 22));
+            step(30, () -> shot("k_firenado2"));
+            // glacial eruption (hot + ice -> steam)
+            step(5, () -> { cmd("disaster stop"); cmd("kill @e[type=!player]"); });
+            step(200, () -> startAhead("volcano", 3, 90, 0));
+            step(80, () -> startAhead("blizzard", 3, 90, 0));
+            step(600, () -> view(120, 30));
+            step(40, () -> shot("k_glacial"));
             step(10, () -> cmd("disaster stop"));
         }
         if (script.equals("designator")) {

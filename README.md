@@ -157,3 +157,24 @@ on the device grip and the fingertip lands on the button. `textures.py` paints t
 
 - **Post-processing** (`cinematicPostFx`: FULL / LITE / OFF): bloom with film halation, god rays from the sun, lightning and volcanic vents, depth-based aerial haze, heat shimmer, filmic tone curve, teal-orange split tone, per-disaster grade, vignette and film grain.
 - **Soft volumetric particles** (`softParticles`): smoke, dust, flame, spray and funnel debris use a linearly filtered 512px sprite sheet. They are sorted back-to-front, never write depth, fade near the lens, and burn additively for fire. Eruption columns are underlit by the vent. While a disaster is active, vanilla large smoke is converted to the same soft style.
+
+## Catastrophes (disaster fusion)
+
+When two disasters' areas collide, they fuse into one hybrid catastrophe, such as a Firenado (tornado + wildfire), Megathrust (earthquake + tsunami), Magma Cyclone, Steam Cataclysm, Extinction Event or Glacial Eruption. There are 50 named pairings, and any other pairing becomes "<A>-<B> Catastrophe".
+
+- **Behaviour:** the pair shares one centre and keeps simulating together, so the fire really burns where the tornado goes. A stationary disaster anchors the pair and captures a moving one. Both rise one intensity level (max 5) and get 45 extra seconds.
+- **Near-misses:** moving disasters that pass close by are drawn into each other.
+- **Parent and child:** a disaster never fuses with one it spawned, such as a supercell's tornado.
+- **Effects:** a shockwave, flash, camera kick and merge stinger, then a "CATASTROPHE" title card. A double-helix vortex shows both elements, with pair-specific effects: flames climbing a firenado, white steam billows, lava fountains, waterspouts.
+- **Config:** `disasterMerging` (server).
+
+## Sound design and countdown
+
+- **Accent sounds:** every disaster has its own synthesized accent sound, placed in 3D. Examples: tornado debris crashes, close thunder cracks, the tsunami's wave break, ground cracks, rockfalls, eruption blasts, exploding trees, meteor sonic booms, ice cracks, flood surges and splitting earth.
+- **Arrival stinger:** a deep brass hit plays when each disaster forms, along with an establishing burst of effects.
+- **Countdown** (`cinematicCountdown`):
+  - Cinema bars and pulsing edge glow.
+  - A giant numeral with a red/cyan split inside a draining targeting ring.
+  - "T-MINUS", the disaster's name and level, "TARGET LOCKED" and pips for each second.
+  - Rising metallic ticks over a riser.
+  - At zero, a brass "braam" plays with a flash and a "DEPLOYED" title.

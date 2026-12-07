@@ -42,7 +42,7 @@ public final class SoftParticles {
     private static final double[] vx = new double[MAX], vy = new double[MAX], vz = new double[MAX];
     private static final float[] size = new float[MAX], base = new float[MAX], alpha = new float[MAX], startAlpha = new float[MAX];
     private static final float[] roll = new float[MAX], oRoll = new float[MAX], spin = new float[MAX];
-    private static final float[] r = new float[MAX], g = new float[MAX], b = new float[MAX], gravity = new float[MAX], heat = new float[MAX];
+    private static final float[] r = new float[MAX], g = new float[MAX], b = new float[MAX], gravity = new float[MAX], heat = new float[MAX], heat0 = new float[MAX];
     private static final int[] age = new int[MAX], life = new int[MAX], light = new int[MAX], cell = new int[MAX];
     private static final Kind[] kind = new Kind[MAX];
     private static int count;
@@ -67,6 +67,14 @@ public final class SoftParticles {
     public static void spawn(Kind k, double x, double y, double z, double dx, double dy, double dz) { spawn(k, x, y, z, dx, dy, dz, 1); }
 
     public static void spawn(Kind k, double x, double y, double z, double dx, double dy, double dz, float scale) {
+        spawnTinted(k, x, y, z, dx, dy, dz, scale, -1, 0, 0, 0);
+    }
+
+    /**
+     * Full-control spawn: {@code cr < 0} keeps the kind's own palette; {@code glow} (0..1) makes the puff
+     * self-illuminated (fire-lit smoke, glowing steam) fading over its life.
+     */
+    public static void spawnTinted(Kind k, double x, double y, double z, double dx, double dy, double dz, float scale, float cr, float cg, float cb, float glow) {
         if (count >= MAX) return;
         int i = count++;
         px[i] = ox[i] = x; py[i] = oy[i] = y; pz[i] = oz[i] = z;
@@ -92,7 +100,9 @@ public final class SoftParticles {
             }
         }
         s *= scale;
-        heat[i] = 0;
+        if (cr >= 0) { r[i] = cr; g[i] = cg; b[i] = cb; }
+        heat0[i] = glow;
+        heat[i] = glow;
         base[i] = size[i] = s; alpha[i] = 0; startAlpha[i] = a;
         roll[i] = oRoll[i] = k == Kind.FLAME ? 0 : R.nextFloat() * Mth.TWO_PI;
         spin[i] = k == Kind.FLAME ? 0 : (R.nextFloat() - 0.5f) * 0.03f;
@@ -141,7 +151,8 @@ public final class SoftParticles {
                     h = Mth.clamp(1 - (float) d / 75f, 0, 1);
                     h = h * h * Math.min(1, Atmosphere.glowStrength * 1.6f);
                 }
-                heat[i] = h;
+                float own = heat0[i] * (1 - t) * (1 - t);
+                heat[i] = Math.max(h, own);
             }
         }
     }
@@ -154,7 +165,7 @@ public final class SoftParticles {
         vx[i] = vx[last]; vy[i] = vy[last]; vz[i] = vz[last];
         size[i] = size[last]; base[i] = base[last]; alpha[i] = alpha[last]; startAlpha[i] = startAlpha[last];
         roll[i] = roll[last]; oRoll[i] = oRoll[last]; spin[i] = spin[last];
-        r[i] = r[last]; g[i] = g[last]; b[i] = b[last]; gravity[i] = gravity[last]; heat[i] = heat[last];
+        r[i] = r[last]; g[i] = g[last]; b[i] = b[last]; gravity[i] = gravity[last]; heat[i] = heat[last]; heat0[i] = heat0[last];
         age[i] = age[last]; life[i] = life[last]; light[i] = light[last]; cell[i] = cell[last]; kind[i] = kind[last];
     }
 
@@ -234,7 +245,8 @@ public final class SoftParticles {
         float cr = r[i], cg = g[i], cb = b[i];
         float h = heat[i];
         if (h > 0.01f) {
-            cr = Mth.lerp(h, cr, 1.0f); cg = Mth.lerp(h, cg, 0.42f); cb = Mth.lerp(h, cb, 0.14f);
+            boolean pale = cb > 0.7f && cr > 0.7f;   // steam and ice glow white, smoke glows ember-orange
+            if (!pale) { cr = Mth.lerp(h, cr, 1.0f); cg = Mth.lerp(h, cg, 0.42f); cb = Mth.lerp(h, cb, 0.14f); }
             int bl = Math.max(l >> 4 & 0xF, Math.round(h * 15)), sl = l >> 20 & 0xF;
             l = net.minecraft.client.renderer.LightTexture.pack(bl, sl);
         }

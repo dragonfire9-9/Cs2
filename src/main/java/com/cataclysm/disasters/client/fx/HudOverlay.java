@@ -113,11 +113,16 @@ public final class HudOverlay {
         // inside a disaster
         var nearest = ClientDisasterState.nearest(mc.player.position());
         if (nearest != null && nearest.horizontalDistance(mc.player.position()) < nearest.radius()) {
-            String s = "▲ INSIDE " + nearest.type().displayName.toUpperCase() + " ZONE";
+            String zone = nearest.cur.fused()
+                    ? com.cataclysm.disasters.disaster.Catastrophes.name(nearest.type(), DisasterType.byId(nearest.cur.fusedType())) + " CATASTROPHE"
+                    : nearest.type().displayName;
+            String s = "▲ INSIDE " + zone.toUpperCase() + " ZONE";
             int c = (now / 500) % 2 == 0 ? 0xFFFF6A50 : 0xFFFFB0A0;
             g.drawString(mc.font, s, w - mc.font.width(s) - 6, h - 60, c, true);
         }
+        CinematicHud.renderBanner(g, mc, w, h);
         // countdown
+        if (DisasterConfig.get().cinematicCountdown && CinematicHud.renderCountdown(g, mc, w, h)) return;
         if (ClientDisasterState.countdownSeconds > 0) {
             String s = DisasterType.byId(ClientDisasterState.countdownType).displayName.toUpperCase() + " IN " + ClientDisasterState.countdownSeconds;
             g.pose().pushPose();

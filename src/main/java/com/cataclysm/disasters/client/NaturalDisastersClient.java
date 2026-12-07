@@ -84,13 +84,16 @@ public class NaturalDisastersClient implements ClientModInitializer {
             ClientDisasterState.countdownIntensity = p.intensity();
             ClientDisasterState.countdownSeconds = p.seconds();
             ClientDisasterState.countdownSetAt = System.currentTimeMillis();
-            if (p.seconds() > 0) ui(ModSounds.REMOTE_COUNTDOWN, 1f, 0.7f);
+            if (com.cataclysm.disasters.config.DisasterConfig.get().cinematicCountdown) CinematicHud.onCountdown(p.disaster(), p.seconds());
+            else if (p.seconds() > 0) ui(ModSounds.REMOTE_COUNTDOWN, 1f, 0.7f);
         }));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Alert.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             ClientDisasterState.ALERTS.add(new ClientDisasterState.AlertInfo(DisasterType.byId(p.disaster()), p.intensity(), new Vec3(p.x(), p.y(), p.z()), p.natural(), System.currentTimeMillis()));
             ClientDisasterState.countdownSeconds = -1;
             ui(ModSounds.ALERT_SIREN, 1f, p.natural() ? 0.6f : 0.35f);
         }));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.Merge.TYPE, (p, ctx) -> ctx.client().execute(() ->
+                CinematicFX.onMerge(p.typeA(), p.typeB(), p.intensity(), p.x(), p.y(), p.z())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.RemoteResult.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             ClientDisasterState.lastResult = p.message();
             ClientDisasterState.lastResultOk = p.ok();
@@ -107,6 +110,7 @@ public class NaturalDisastersClient implements ClientModInitializer {
             RemoteAnimator.INSTANCE.clientTick();
             Atmosphere.tick();
             ClientEffects.tick();
+            CinematicFX.tick();
             SoftParticles.tick();
             DisasterSoundManager.tick();
             while (inspectKey.consumeClick()) RemoteAnimator.INSTANCE.onInspect();

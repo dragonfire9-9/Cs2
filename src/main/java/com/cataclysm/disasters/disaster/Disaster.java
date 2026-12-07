@@ -25,6 +25,9 @@ public abstract class Disaster {
     protected final RandomSource random = RandomSource.create();
     /** Free-form values transmitted to the client (wave front, eruption phase, etc). */
     protected final float[] extra = new float[4];
+    /** Fusion state: the partner's id and type, and whether this disaster leads (owns the shared centre). */
+    protected int fusedId = -1, fusedType = -1, parentId = -1;
+    protected boolean fusedLeader;
 
     public final void init(DisasterType type, int intensity, int id, Vec3 pos, boolean natural) {
         this.type = type;
@@ -83,13 +86,17 @@ public abstract class Disaster {
     public int id() { return id; }
     public Vec3 pos() { return pos; }
     public boolean isNatural() { return natural; }
+    public boolean isFused() { return fusedId >= 0; }
+    public int fusedId() { return fusedId; }
+    public int fusedTypeId() { return fusedType; }
+    public boolean isFusedLeader() { return fusedLeader; }
     public float progress() { return Mth.clamp(age / (float) duration, 0f, 1f); }
     public int remainingTicks() { return Math.max(0, duration - age); }
 
     public DisasterSnapshot snapshot() {
         Vec3 dir = motion.lengthSqr() > 1e-6 ? motion.normalize() : Vec3.ZERO;
         return new DisasterSnapshot(id, type.ordinal(), intensity, (float) pos.x, (float) pos.y, (float) pos.z, radius(), strength(),
-                progress(), (float) dir.x, (float) dir.z, extra[0], extra[1], extra[2], extra[3], natural);
+                progress(), (float) dir.x, (float) dir.z, extra[0], extra[1], extra[2], extra[3], natural, fusedType, fusedLeader);
     }
 
     public final CompoundTag save() {
@@ -104,6 +111,7 @@ public abstract class Disaster {
         t.putBoolean("natural", natural);
         t.putBoolean("ending", ending);
         for (int i = 0; i < extra.length; i++) t.putFloat("e" + i, extra[i]);
+        t.putInt("fusedId", fusedId); t.putInt("fusedType", fusedType); t.putBoolean("fusedLeader", fusedLeader); t.putInt("parent", parentId);
         CompoundTag data = new CompoundTag();
         saveExtra(data);
         t.put("data", data);
@@ -119,6 +127,10 @@ public abstract class Disaster {
         d.duration = t.getInt("duration");
         d.ending = t.getBoolean("ending");
         for (int i = 0; i < d.extra.length; i++) d.extra[i] = t.getFloat("e" + i);
+        d.fusedId = t.contains("fusedId") ? t.getInt("fusedId") : -1;
+        d.fusedType = t.contains("fusedType") ? t.getInt("fusedType") : -1;
+        d.fusedLeader = t.getBoolean("fusedLeader");
+        d.parentId = t.contains("parent") ? t.getInt("parent") : -1;
         d.loadExtra(t.getCompound("data"));
         return d;
     }

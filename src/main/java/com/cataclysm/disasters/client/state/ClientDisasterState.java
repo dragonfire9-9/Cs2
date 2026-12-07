@@ -59,6 +59,7 @@ public final class ClientDisasterState {
                 t = new Tracked();
                 t.prev = s; t.cur = s;
                 DISASTERS.put(s.id(), t);
+                if (s.progress() < 0.03f) com.cataclysm.disasters.client.fx.CinematicFX.onArrival(t);
             } else {
                 // continue from what is currently on screen (interp counts ticks since the last update)
                 t.prev = interpolated(t, Mth.clamp(interp / 4f, 0, 1));
@@ -73,7 +74,7 @@ public final class ClientDisasterState {
     private static DisasterSnapshot interpolated(Tracked t, float k) {
         DisasterSnapshot a = t.prev, b = t.cur;
         return new DisasterSnapshot(b.id(), b.type(), b.intensity(), Mth.lerp(k, a.x(), b.x()), Mth.lerp(k, a.y(), b.y()), Mth.lerp(k, a.z(), b.z()),
-                b.radius(), b.strength(), b.progress(), b.dirX(), b.dirZ(), Mth.lerp(k, a.e0(), b.e0()), Mth.lerp(k, a.e1(), b.e1()), Mth.lerp(k, a.e2(), b.e2()), Mth.lerp(k, a.e3(), b.e3()), b.natural());
+                b.radius(), b.strength(), b.progress(), b.dirX(), b.dirZ(), Mth.lerp(k, a.e0(), b.e0()), Mth.lerp(k, a.e1(), b.e1()), Mth.lerp(k, a.e2(), b.e2()), Mth.lerp(k, a.e3(), b.e3()), b.natural(), b.fusedType(), b.fusedLeader());
     }
 
     /** Interpolation factor between the last two server snapshots (snapshots arrive every 4 ticks). */

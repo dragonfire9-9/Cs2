@@ -27,6 +27,7 @@ public final class ModNetwork {
         PayloadTypeRegistry.playS2C().register(Payloads.Environment.TYPE, Payloads.Environment.CODEC);
         PayloadTypeRegistry.playS2C().register(Payloads.Countdown.TYPE, Payloads.Countdown.CODEC);
         PayloadTypeRegistry.playS2C().register(Payloads.Alert.TYPE, Payloads.Alert.CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.Merge.TYPE, Payloads.Merge.CODEC);
         PayloadTypeRegistry.playS2C().register(Payloads.RemoteResult.TYPE, Payloads.RemoteResult.CODEC);
         PayloadTypeRegistry.playC2S().register(Payloads.Activate.TYPE, Payloads.Activate.CODEC);
         PayloadTypeRegistry.playC2S().register(Payloads.Select.TYPE, Payloads.Select.CODEC);
@@ -99,6 +100,12 @@ public final class ModNetwork {
 
     public static void sendCountdown(ServerPlayer player, DisasterType type, int intensity, int seconds) {
         ServerPlayNetworking.send(player, new Payloads.Countdown(type.ordinal(), intensity, seconds));
+    }
+
+    public static void sendMerge(ServerLevel level, Disaster leader, Disaster follower) {
+        var msg = new Payloads.Merge(leader.id(), leader.type().ordinal(), follower.type().ordinal(), leader.intensity(), leader.pos().x, leader.pos().y, leader.pos().z);
+        for (ServerPlayer sp : level.players())
+            if (DisasterUtil.horizontalDist(leader.pos(), sp.getX(), sp.getZ()) < DisasterManager.SYNC_RANGE + leader.radius()) ServerPlayNetworking.send(sp, msg);
     }
 
     public static void sendAlert(ServerLevel level, Disaster d, ServerPlayer player) {

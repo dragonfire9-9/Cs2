@@ -241,5 +241,176 @@
       }
     ],
     "subtitle": "subtitles.natural_disasters.disaster.creak"
+  },
+  "ui.countdown_tick": {
+    "sounds": [
+      {
+        "name": "natural_disasters:ui/countdown_tick",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.ui.countdown_tick"
+  },
+  "ui.countdown_riser": {
+    "sounds": [
+      {
+        "name": "natural_disasters:ui/countdown_riser",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.ui.countdown_riser"
+  },
+  "ui.countdown_go": {
+    "sounds": [
+      {
+        "name": "natural_disasters:ui/countdown_go",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.ui.countdown_go"
+  },
+  "event.arrival": {
+    "sounds": [
+      {
+        "name": "natural_disasters:event/arrival",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.event.arrival"
+  },
+  "event.merge": {
+    "sounds": [
+      {
+        "name": "natural_disasters:event/merge",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.event.merge"
+  },
+  "accent.tornado": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/tornado",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.tornado"
+  },
+  "accent.thunder": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/thunder",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.thunder"
+  },
+  "accent.gust": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/gust",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.gust"
+  },
+  "accent.wave": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/wave",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.wave"
+  },
+  "accent.quake": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/quake",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.quake"
+  },
+  "accent.rocks": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/rocks",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.rocks"
+  },
+  "accent.volcano": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/volcano",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.volcano"
+  },
+  "accent.fire": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/fire",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.fire"
+  },
+  "accent.meteor": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/meteor",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.meteor"
+  },
+  "accent.blizzard": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/blizzard",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.blizzard"
+  },
+  "accent.flood": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/flood",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.flood"
+  },
+  "accent.drought": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/drought",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.drought"
+  },
+  "accent.hail": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/hail",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.hail"
+  },
+  "accent.sand": {
+    "sounds": [
+      {
+        "name": "natural_disasters:accent/sand",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.natural_disasters.accent.sand"
   }
 }

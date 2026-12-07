@@ -32,7 +32,7 @@ public class DisasterParticle extends TextureSheetParticle {
         switch (kind) {
             case DEBRIS -> { s = 0.12f + random.nextFloat() * 0.18f; lifetime = 50 + random.nextInt(40); gravity = 0.9f; hasPhysics = true; }
             case DUST -> { s = 1.2f + random.nextFloat() * 2.2f; lifetime = 60 + random.nextInt(60); a = 0.55f; setColor(0.75f + random.nextFloat() * 0.1f, 0.66f, 0.55f); }
-            case ASH -> { s = 0.06f + random.nextFloat() * 0.07f; lifetime = 140 + random.nextInt(100); gravity = 0.015f; a = 0.9f; }
+            case ASH -> { s = 0.035f + random.nextFloat() * 0.05f; lifetime = 140 + random.nextInt(100); gravity = 0.015f; a = 0.85f; float gr = 0.22f + random.nextFloat() * 0.12f; setColor(gr, gr * 0.97f, gr * 0.95f); }
             case EMBER -> { s = 0.05f + random.nextFloat() * 0.06f; lifetime = 30 + random.nextInt(40); gravity = -0.01f; }
             case SMOKE -> { s = 1.0f + random.nextFloat() * 1.5f; lifetime = 90 + random.nextInt(80); a = 0.75f; float g = 0.18f + random.nextFloat() * 0.15f; setColor(g, g, g * 0.95f); }
             case SNOW -> { s = 0.07f + random.nextFloat() * 0.07f; lifetime = 50 + random.nextInt(30); gravity = 0.05f; hasPhysics = true; }

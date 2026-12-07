@@ -53,6 +53,15 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Two disasters collided and fused into one catastrophe. */
+    public record Merge(int leader, int typeA, int typeB, int intensity, double x, double y, double z) implements CustomPacketPayload {
+        public static final Type<Merge> TYPE = Payloads.type("merge");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Merge> CODEC = StreamCodec.of(
+                (buf, p) -> { buf.writeVarInt(p.leader); buf.writeByte(p.typeA); buf.writeByte(p.typeB); buf.writeByte(p.intensity); buf.writeDouble(p.x); buf.writeDouble(p.y); buf.writeDouble(p.z); },
+                buf -> new Merge(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readDouble(), buf.readDouble(), buf.readDouble()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Result of a remote request (accepted / denied with a reason). */
     public record RemoteResult(boolean ok, String message) implements CustomPacketPayload {
         public static final Type<RemoteResult> TYPE = Payloads.type("remote_result");

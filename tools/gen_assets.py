@@ -220,6 +220,10 @@ SOUND_EVENTS = {
     "disaster.meteor_whoosh": ["disaster/meteor_whoosh"], "disaster.meteor_impact": ["disaster/meteor_impact"], "disaster.hail": ["disaster/hail"],
     "disaster.tsunami": ["disaster/tsunami"], "disaster.flood": ["disaster/flood"], "disaster.landslide": ["disaster/landslide"],
     "disaster.drought": ["disaster/drought"], "disaster.thunder": ["disaster/thunder"], "disaster.creak": ["disaster/creak"],
+    "ui.countdown_tick": ["ui/countdown_tick"], "ui.countdown_riser": ["ui/countdown_riser"], "ui.countdown_go": ["ui/countdown_go"],
+    "event.arrival": ["event/arrival"], "event.merge": ["event/merge"],
+    **{f"accent.{a}": [f"accent/{a}"] for a in ("tornado", "thunder", "gust", "wave", "quake", "rocks", "volcano", "fire", "meteor",
+                                                "blizzard", "flood", "drought", "hail", "sand")},
 }
 STREAM = {"disaster.tornado", "disaster.wind", "disaster.rain", "disaster.earthquake", "disaster.fire", "disaster.blizzard", "disaster.sandstorm",
           "disaster.tsunami", "disaster.flood", "disaster.drought", "alert.siren"}
@@ -275,7 +279,7 @@ def main(skip_sounds=False):
             "head": {"rotation": [0, 180, 0], "translation": [0, 10, -4], "scale": [0.8, 0.8, 0.8]}}})
     write_json(os.path.join(ASSETS, "sounds.json"), {k: {"sounds": [{"name": f"natural_disasters:{s}", "stream": k in STREAM} for s in v],
                                                           "subtitle": f"subtitles.natural_disasters.{k}"} for k, v in SOUND_EVENTS.items()})
-    if not skip_sounds: sounds.generate(os.path.join(ASSETS, "sounds"))
+    if not skip_sounds: sounds.generate(os.path.join(ASSETS, "sounds"), only=[a[7:] for a in sys.argv if a.startswith("--only=")] or None)
     print("assets generated:", len(cubes), "cubes")
 
 if __name__ == "__main__":

@@ -37,6 +37,8 @@ public class DisasterManager extends SavedData {
     private int blockBudget;
     private int debrisCount;
     private final NaturalSpawner spawner = new NaturalSpawner();
+    /** The disaster currently ticking: anything it spawns is its child and never fuses with it. */
+    private Disaster ticking;
 
     public record PendingActivation(UUID player, DisasterType type, int intensity, Vec3 pos, int[] ticksLeft) {}
 
@@ -71,12 +73,16 @@ public class DisasterManager extends SavedData {
         // copy: disasters may spawn others (supercell -> tornado) while ticking
         for (Disaster d : new ArrayList<>(active)) {
             try {
+                ticking = d;
                 d.tick(level, this);
             } catch (Exception e) {
                 NaturalDisasters.LOG.error("Disaster {} crashed and was removed", d.type(), e);
                 d.finished = true;
             }
         }
+        ticking = null;
+        if (DisasterConfig.get().disasterMerging) mergeCollisions(level);
+        followFusions();
         boolean removed = active.removeIf(Disaster::isFinished);
         if (DisasterConfig.get().disastersControlWeather && time % 40 == 0) applyWeather(level);
         if (time % 4 == 0) ModNetwork.syncDisasters(level, this);
@@ -127,12 +133,84 @@ public class DisasterManager extends SavedData {
         return c[0];
     }
 
+    // ------------------------------------------------------------------ fusion
+
+    private Disaster byId(int id) {
+        for (Disaster d : active) if (d.id() == id) return d;
+        return null;
+    }
+
+    private static boolean related(Disaster a, Disaster b) {
+        return a.parentId == b.id() || b.parentId == a.id() || (a.parentId >= 0 && a.parentId == b.parentId);
+    }
+
+    /** Fuse any two independent disasters whose areas overlap into one catastrophe. */
+    private void mergeCollisions(ServerLevel level) {
+        for (int i = 0; i < active.size(); i++) {
+            Disaster a = active.get(i);
+            if (a.isFused() || a.isEnding() || a.age < 40) continue;
+            for (int j = i + 1; j < active.size(); j++) {
+                Disaster b = active.get(j);
+                if (b.isFused() || b.isEnding() || b.age < 40 || a.type() == b.type() || related(a, b)) continue;
+                double reach = Math.min(a.radius(), b.radius()) * 0.6 + Math.max(a.radius(), b.radius()) * 0.25 + 6;
+                double dist = DisasterUtil.horizontalDist(a.pos(), b.pos().x, b.pos().z);
+                if (dist > reach) {
+                    // near-misses converge: moving systems are drawn into each other's inflow
+                    if (dist < reach * 3) { converge(a, b, dist); converge(b, a, dist); }
+                    continue;
+                }
+                fuse(level, a, b);
+                break;
+            }
+        }
+    }
+
+    private static void converge(Disaster mover, Disaster target, double dist) {
+        if (Catastrophes.anchored(mover.type()) || dist < 1e-3) return;
+        double k = 0.18 / dist;
+        mover.pos = new Vec3(mover.pos.x + (target.pos.x - mover.pos.x) * k, mover.pos.y, mover.pos.z + (target.pos.z - mover.pos.z) * k);
+    }
+
+    private void fuse(ServerLevel level, Disaster a, Disaster b) {
+        boolean aAnchor = Catastrophes.anchored(a.type()), bAnchor = Catastrophes.anchored(b.type());
+        Disaster leader = aAnchor != bAnchor ? (aAnchor ? a : b) : (a.radius() >= b.radius() ? a : b);
+        Disaster follower = leader == a ? b : a;
+        int power = Math.min(5, Math.max(a.intensity(), b.intensity()) + 1);
+        int remaining = Math.max(a.remainingTicks(), b.remainingTicks()) + 20 * 45;
+        for (Disaster d : new Disaster[]{a, b}) {
+            d.intensity = power;
+            d.duration = d.age + remaining;
+            d.natural = a.natural && b.natural;
+        }
+        leader.fusedId = follower.id(); leader.fusedType = follower.type().ordinal(); leader.fusedLeader = true;
+        follower.fusedId = leader.id(); follower.fusedType = leader.type().ordinal(); follower.fusedLeader = false;
+        follower.pos = new Vec3(leader.pos.x, follower.pos.y, leader.pos.z);
+        ModNetwork.sendMerge(level, leader, follower);
+        setDirty();
+        NaturalDisasters.LOG.info("{} and {} fused into a {} (intensity {}) at {}", leader.type().displayName, follower.type().displayName,
+                Catastrophes.name(leader.type(), follower.type()), power, BlockPos.containing(leader.pos()).toShortString());
+    }
+
+    /** Followers ride the leader's centre; the pair lives and dies together. */
+    private void followFusions() {
+        for (Disaster d : active) {
+            if (!d.isFused() || d.fusedLeader) continue;
+            Disaster leader = byId(d.fusedId);
+            if (leader == null || leader.isFinished()) { if (!d.isEnding()) d.stop(); continue; }
+            d.pos = new Vec3(leader.pos.x, d.pos.y, leader.pos.z);   // shared centre, own ground height
+            d.motion = leader.motion;
+            if (leader.isEnding() && !d.isEnding()) d.stop();
+            else if (d.isEnding() && !leader.isEnding()) leader.stop();
+        }
+    }
+
     // ------------------------------------------------------------------ disasters
 
     public Disaster spawn(ServerLevel level, DisasterType type, int intensity, Vec3 pos, boolean natural) {
         if (natural && active.size() >= DisasterConfig.get().maxActiveDisasters) return null;
         Disaster d = type.create();
         d.init(type, intensity, nextId++, pos, natural);
+        if (ticking != null) d.parentId = ticking.id();
         active.add(d);
         lastTypeTick.put(type.ordinal(), level.getGameTime());
         if (natural) lastNaturalTick = level.getGameTime();

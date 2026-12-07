@@ -24,6 +24,8 @@ public final class Atmosphere {
     public static float vignette;
     public static float flash;
     public static float shake, shakePrev;
+    /** One-off camera impulse (arrivals, merges, countdown launch) that decays on its own. */
+    public static float kick;
     public static double windX, windZ;
     /** True while a blizzard's own snow should replace vanilla rain. */
     public static boolean suppressVanillaRain;
@@ -135,7 +137,8 @@ public final class Atmosphere {
         if (tGA > 0) { gradeR += (tGR - gradeR) * 0.08f; gradeG += (tGG - gradeG) * 0.08f; gradeB += (tGB - gradeB) * 0.08f; }
         vignette += (tVig - vignette) * k;
         shakePrev = shake;
-        shake += (tShake * (float) DisasterConfig.get().cameraShakeStrength - shake) * 0.2f;
+        shake += ((tShake + kick) * (float) DisasterConfig.get().cameraShakeStrength - shake) * 0.2f;
+        kick *= 0.88f;
         shakeSeed++;
 
         // lightning illumination

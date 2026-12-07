@@ -33,6 +33,8 @@ public final class DisasterConfig {
         /** Highest intensity that natural formation can produce (1-5). */
         public int maxNaturalIntensity = 4;
         public int maxActiveDisasters = 6;
+        /** Disasters whose areas collide fuse into one hybrid catastrophe (Firenado, Megathrust, ...). */
+        public boolean disasterMerging = true;
         public boolean blockDestruction = true;
         /** Hard cap on block modifications per tick per dimension. Disasters queue work beyond this. */
         public int maxBlockChangesPerTick = 700;
@@ -65,6 +67,8 @@ public final class DisasterConfig {
         public int maxClientParticlesPerTick = 220;
         /** Cinematic post-processing: FULL (bloom, light shafts, haze, grade), LITE (haze and grade only) or OFF. */
         public String cinematicPostFx = "FULL";
+        /** Countdown presentation: cinematic bars, giant numerals and the launch stinger. */
+        public boolean cinematicCountdown = true;
         /** Film-style soft volumetric sprites for smoke, dust, flame, spray and funnel debris. */
         public boolean softParticles = true;
         public boolean godRays = true;
